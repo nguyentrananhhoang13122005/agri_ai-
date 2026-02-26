@@ -121,7 +121,8 @@ class SatelliteMonitoringViewModel extends ChangeNotifier {
         );
         final smResponse = await _analysisService.getSoilMoisture(smRequest);
 
-        if (smResponse.status == 'success' || smResponse.status == 'mock') {
+        // Use data whenever meanValue is available (covers mock, success, etc.)
+        if (smResponse.meanValue > 0) {
           // Convert 0-1 index to percentage
           soilMoisture = smResponse.meanValue * 100;
 
@@ -163,6 +164,7 @@ class SatelliteMonitoringViewModel extends ChangeNotifier {
 
       _updateFieldInList(updatedField);
       _selectedField = updatedField;
+      notifyListeners();
     } catch (e) {
       // Satellite data fetch failed silently
     }
