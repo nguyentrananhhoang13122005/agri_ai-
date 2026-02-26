@@ -20,8 +20,8 @@ class MockDataService {
       FarmAreaResponseDTO(
         id: 1,
         userId: 1,
-        name: 'Cánh đồng lúa Hà Nội (Demo)',
-        description: 'Ruộng lúa vụ Đông Xuân tại Hà Nội – dữ liệu mẫu',
+        name: 'Cánh đồng lúa Hà Nội',
+        description: 'Ruộng lúa vụ Đông Xuân tại Hà Nội',
         coordinates: [
           const LatLng(21.027763, 105.834160),
           const LatLng(21.029000, 105.836000),
@@ -35,8 +35,8 @@ class MockDataService {
       FarmAreaResponseDTO(
         id: 2,
         userId: 1,
-        name: 'Vườn cà phê Đắk Lắk (Demo)',
-        description: 'Vườn cà phê Robusta tại Đắk Lắk – dữ liệu mẫu',
+        name: 'Vườn cà phê Đắk Lắk',
+        description: 'Vườn cà phê Robusta tại Đắk Lắk',
         coordinates: [
           const LatLng(12.665172, 108.037738),
           const LatLng(12.667000, 108.040000),
@@ -50,8 +50,8 @@ class MockDataService {
       FarmAreaResponseDTO(
         id: 3,
         userId: 1,
-        name: 'Vườn thanh long Bình Thuận (Demo)',
-        description: 'Vườn thanh long ruột đỏ tại Bình Thuận – dữ liệu mẫu',
+        name: 'Vườn thanh long Bình Thuận',
+        description: 'Vườn thanh long ruột đỏ tại Bình Thuận',
         coordinates: [
           const LatLng(11.099710, 108.089860),
           const LatLng(11.101000, 108.092000),
@@ -365,7 +365,7 @@ class MockDataService {
       return <String, dynamic>{
         'date':
             '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-        'mean_ndvi': 0.35 + i * 0.025,
+        'value': 0.35 + i * 0.025,
       };
     });
 

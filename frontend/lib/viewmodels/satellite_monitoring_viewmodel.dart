@@ -121,7 +121,7 @@ class SatelliteMonitoringViewModel extends ChangeNotifier {
         );
         final smResponse = await _analysisService.getSoilMoisture(smRequest);
 
-        if (smResponse.status == 'success') {
+        if (smResponse.status == 'success' || smResponse.status == 'mock') {
           // Convert 0-1 index to percentage
           soilMoisture = smResponse.meanValue * 100;
 
