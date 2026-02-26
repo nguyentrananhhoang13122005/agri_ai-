@@ -25,7 +25,12 @@ class AnalysisService {
         ),
       );
 
-      return NDVIResponse.fromJson(response.data);
+      final result = NDVIResponse.fromJson(response.data);
+      // Fall back to mock when API has no satellite data yet
+      if (result.meanNdvi == 0) {
+        return MockDataService.getMockNdviResponse();
+      }
+      return result;
     } catch (_) {
       return MockDataService.getMockNdviResponse();
     }
@@ -63,7 +68,12 @@ class AnalysisService {
         ),
       );
 
-      return SoilMoistureQueryResponse.fromJson(response.data);
+      final result = SoilMoistureQueryResponse.fromJson(response.data);
+      // Fall back to mock when DB has no cached data yet (scheduler hasn't run)
+      if (result.meanValue == 0) {
+        return MockDataService.getMockSoilMoistureResponse();
+      }
+      return result;
     } catch (_) {
       return MockDataService.getMockSoilMoistureResponse();
     }
