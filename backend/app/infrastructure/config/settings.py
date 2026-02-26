@@ -46,6 +46,12 @@ class Settings(BaseSettings):
     ADMIN_EMAIL: str = ""
     ADMIN_PASSWORD: str = ""
 
+    # Google OAuth2
+    GOOGLE_CLIENT_ID: str = ""
+
+    # Google Gemini AI
+    GEMINI_API_KEY: str = ""
+
     # Sentinel
     COPERNICUS_USERNAME: str = ""
     COPERNICUS_PASSWORD: str = ""
