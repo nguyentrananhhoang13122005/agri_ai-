@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../models/api_models.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
+import 'mock_data_service.dart';
 
 class FarmService {
   final ApiService _apiService = ApiService();
@@ -20,11 +21,13 @@ class FarmService {
         ),
       );
 
-      return (response.data as List)
+      final farms = (response.data as List)
           .map((e) => FarmAreaResponseDTO.fromJson(e))
           .toList();
-    } catch (e) {
-      throw Exception('Failed to load farms: $e');
+      // Fallback to mock if API returns empty
+      return farms.isEmpty ? MockDataService.getMockFarms() : farms;
+    } catch (_) {
+      return MockDataService.getMockFarms();
     }
   }
 

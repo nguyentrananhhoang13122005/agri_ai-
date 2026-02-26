@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../models/api_models.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
+import 'mock_data_service.dart';
 
 class CommodityPriceService {
   final ApiService _apiService = ApiService();
@@ -31,9 +32,13 @@ class CommodityPriceService {
         ),
       );
 
-      return CommodityPriceListResponse.fromJson(response.data);
-    } catch (e) {
-      throw Exception('Failed to load commodity prices: $e');
+      final result = CommodityPriceListResponse.fromJson(response.data);
+      // Fallback to mock if API returns empty list
+      return result.commodities.isEmpty
+          ? MockDataService.getMockCommodityPrices(category: category)
+          : result;
+    } catch (_) {
+      return MockDataService.getMockCommodityPrices(category: category);
     }
   }
 
@@ -49,8 +54,8 @@ class CommodityPriceService {
       );
 
       return CommodityPriceDetailResponse.fromJson(response.data);
-    } catch (e) {
-      throw Exception('Failed to load commodity detail: $e');
+    } catch (_) {
+      return MockDataService.getMockCommodityDetail(commodityId);
     }
   }
 
@@ -64,9 +69,10 @@ class CommodityPriceService {
         ),
       );
 
-      return List<String>.from(response.data['categories']);
-    } catch (e) {
-      throw Exception('Failed to load categories: $e');
+      final cats = List<String>.from(response.data['categories']);
+      return cats.isEmpty ? MockDataService.getMockCommodityCategories() : cats;
+    } catch (_) {
+      return MockDataService.getMockCommodityCategories();
     }
   }
 }

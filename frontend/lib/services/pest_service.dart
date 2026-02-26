@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../models/api_models.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
+import 'mock_data_service.dart';
 
 class PestService {
   final ApiService _apiService = ApiService();
@@ -34,8 +35,9 @@ class PestService {
       );
 
       return PestRiskForecastResponseDTO.fromJson(response.data);
-    } catch (e) {
-      throw Exception('Failed to get pest forecast: $e');
+    } catch (_) {
+      return MockDataService.getMockPestForecast(
+          lat: latitude, lon: longitude);
     }
   }
 

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/api_models.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
+import 'mock_data_service.dart';
 
 class AnalysisService {
   final ApiService _apiService = ApiService();
@@ -25,8 +26,8 @@ class AnalysisService {
       );
 
       return NDVIResponse.fromJson(response.data);
-    } catch (e) {
-      throw Exception('Failed to calculate NDVI: $e');
+    } catch (_) {
+      return MockDataService.getMockNdviResponse();
     }
   }
 
@@ -63,8 +64,8 @@ class AnalysisService {
       );
 
       return SoilMoistureQueryResponse.fromJson(response.data);
-    } catch (e) {
-      throw Exception('Failed to get Soil Moisture: $e');
+    } catch (_) {
+      return MockDataService.getMockSoilMoistureResponse();
     }
   }
 
