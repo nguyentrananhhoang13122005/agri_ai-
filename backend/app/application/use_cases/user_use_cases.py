@@ -8,8 +8,10 @@ from typing import Optional
 from app.application.use_cases.base import BaseUseCase
 from app.domain.entities.user import User
 from app.domain.repositories.user_repository import UserRepository
-from app.application.dto.user_dto import CreateUserDTO, UserDTO, UserLoginDTO, TokenDTO, ChangePasswordDTO
+import secrets
+from app.application.dto.user_dto import CreateUserDTO, UserDTO, UserLoginDTO, TokenDTO, ChangePasswordDTO, GoogleLoginDTO
 from app.infrastructure.security.jwt import get_password_hash, verify_password, create_access_token
+from app.infrastructure.config.settings import get_settings
 
 
 class CreateUserUseCase(BaseUseCase[CreateUserDTO, UserDTO]):
@@ -70,6 +72,62 @@ class LogoutUserUseCase(BaseUseCase[None, bool]):
         unless we implement a blacklist. For now, just return True.
         """
         return True
+
+
+class GoogleLoginUseCase(BaseUseCase[GoogleLoginDTO, TokenDTO]):
+    """Use case for Google OAuth2 login."""
+
+    def __init__(self, user_repository: UserRepository):
+        self.user_repository = user_repository
+
+    async def execute(self, input_dto: GoogleLoginDTO) -> TokenDTO:
+        """Verify Google ID token and return JWT."""
+        try:
+            from google.oauth2 import id_token as google_id_token
+            from google.auth.transport import requests as google_requests
+
+            settings = get_settings()
+            id_info = google_id_token.verify_oauth2_token(
+                input_dto.id_token,
+                google_requests.Request(),
+                settings.GOOGLE_CLIENT_ID,
+            )
+        except Exception as e:
+            raise ValueError(f"Invalid Google token: {e}")
+
+        email = id_info.get("email")
+        if not email:
+            raise ValueError("Google token does not contain an email")
+
+        full_name = id_info.get("name")
+        # Use part before @ as username base
+        username_base = email.split("@")[0]
+
+        # Find existing user or create new one
+        user = await self.user_repository.get_by_email(email)
+        if not user:
+            # Generate a random secure password (user will never use it)
+            random_password = get_password_hash(secrets.token_urlsafe(32))
+            # Ensure unique username
+            username = username_base
+            existing = await self.user_repository.get_by_username(username)
+            if existing:
+                username = f"{username_base}_{secrets.token_hex(4)}"
+
+            user = User(
+                email=email,
+                username=username,
+                hashed_password=random_password,
+                full_name=full_name,
+                is_active=True,
+                is_superuser=False,
+            )
+            user = await self.user_repository.create(user)
+        elif not user.is_active:
+            raise ValueError("Tài khoản đã bị vô hiệu hoá")
+
+        access_token = create_access_token(subject=user.id)
+        return TokenDTO(access_token=access_token, token_type="bearer")
 
 
 class ChangePasswordUseCase(BaseUseCase[ChangePasswordDTO, bool]):

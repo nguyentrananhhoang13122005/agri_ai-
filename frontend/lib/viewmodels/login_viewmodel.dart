@@ -103,10 +103,11 @@ class LoginViewModel extends ChangeNotifier {
   // Login with Google
   Future<void> loginWithGoogle(BuildContext context) async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     try {
-      await Future.delayed(const Duration(seconds: 2));
+      final user = await AuthService().loginWithGoogle();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -117,16 +118,19 @@ class LoginViewModel extends ChangeNotifier {
           ),
         );
 
-        // Navigate to HomeScreen after successful Google login
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const MainLayout(),
-          ),
-        );
+        if (user.isSuperuser) {
+          Navigator.pushReplacementNamed(context, '/admin');
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const MainLayout(),
+            ),
+          );
+        }
       }
     } catch (e) {
-      _errorMessage = 'Đăng nhập Google thất bại.';
+      _errorMessage = e.toString().replaceAll('Exception: ', '');
     } finally {
       _isLoading = false;
       notifyListeners();

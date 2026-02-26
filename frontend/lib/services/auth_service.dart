@@ -2,7 +2,10 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/api_config.dart';
 import '../models/user.dart';
 import 'api_service.dart';
 
@@ -12,6 +15,16 @@ class AuthService {
   AuthService._internal();
 
   final ApiService _apiService = ApiService();
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    scopes: ['email', 'profile'],
+    // serverClientId is the Web Application client ID from Google Cloud Console.
+    // It is required for the idToken to be included in the sign-in result.
+    // Pass via: flutter run --dart-define=GOOGLE_CLIENT_ID=<your-web-client-id>
+    serverClientId: ApiConfig.googleWebClientId.isNotEmpty
+        ? ApiConfig.googleWebClientId
+        : null,
+  );
+
   User? _currentUser;
   User? get currentUser => _currentUser;
 
@@ -46,6 +59,16 @@ class AuthService {
     _currentUser = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
+    // Sign out from Google if signed in (gracefully skip on unsupported platforms)
+    try {
+      if (await _googleSignIn.isSignedIn()) {
+        await _googleSignIn.signOut();
+      }
+    } on MissingPluginException {
+      // google_sign_in not available on this platform (e.g. Windows desktop)
+    } catch (_) {
+      // ignore other google sign-in errors during logout
+    }
   }
 
   // Login - supports email
@@ -111,7 +134,6 @@ class AuthService {
           'username': email.split('@')[0], // Generate username from email
           'password': password,
           'full_name': fullName,
-          // 'phone_number': phoneNumber, // Backend DTO does not support phone_number yet
         },
       );
 
@@ -132,19 +154,43 @@ class AuthService {
   // Login with Google
   Future<User> loginWithGoogle() async {
     try {
-      await Future.delayed(const Duration(seconds: 2));
+      // 1. Trigger Google Sign-In flow
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn().catchError((e) {
+        if (e is MissingPluginException) {
+          throw Exception('Đăng nhập Google không được hỗ trợ trên nền tảng này');
+        }
+        throw e;
+      });
+      if (googleUser == null) {
+        throw Exception('Người dùng đã huỷ đăng nhập');
+      }
 
-      _currentUser = User(
-        id: '456',
-        email: 'google.user@gmail.com',
-        displayName: 'Google User',
-        photoUrl: 'https://via.placeholder.com/150',
-        createdAt: DateTime.now(),
+      // 2. Get authentication tokens from Google
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+      final String? idToken = googleAuth.idToken;
+
+      if (idToken == null) {
+        throw Exception('Không lấy được Google ID token');
+      }
+
+      // 3. Send ID token to backend to get app JWT
+      final response = await _apiService.client.post(
+        '/users/google-login',
+        data: {'id_token': idToken},
       );
 
-      return _currentUser!;
+      final token = response.data['access_token'];
+      await _saveToken(token);
+
+      // 4. Fetch current user info
+      return await _fetchCurrentUser();
     } catch (e) {
-      throw Exception('Đăng nhập Google thất bại: ${e.toString()}');
+      if (e is DioException) {
+        throw Exception(
+            e.response?.data['detail'] ?? 'Đăng nhập Google thất bại');
+      }
+      rethrow;
     }
   }
 
@@ -158,7 +204,7 @@ class AuthService {
     try {
       await Future.delayed(const Duration(seconds: 1));
     } catch (e) {
-      throw Exception('Gửi email khôi phục thất bại: ${e.toString()}');
+      throw Exception('Gửci email khôi phục thất bại: ${e.toString()}');
     }
   }
 

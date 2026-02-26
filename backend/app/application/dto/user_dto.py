@@ -38,6 +38,11 @@ class ChangePasswordDTO(BaseModel):
     new_password: str
 
 
+class GoogleLoginDTO(BaseModel):
+    """DTO for Google OAuth2 login."""
+    id_token: str
+
+
 class TokenDTO(BaseModel):
     """DTO for token response."""
     access_token: str

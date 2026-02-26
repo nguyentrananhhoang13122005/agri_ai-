@@ -56,4 +56,9 @@ class ApiConfig {
 
   static const int connectTimeout = 15000; // 15 seconds
   static const int receiveTimeout = 15000; // 15 seconds
+
+  // Google Sign-In Web Client ID (OAuth2 Web Application client ID)
+  // Set via: flutter run --dart-define=GOOGLE_CLIENT_ID=<your-web-client-id>
+  static const String googleWebClientId =
+      String.fromEnvironment('GOOGLE_CLIENT_ID');
 }
