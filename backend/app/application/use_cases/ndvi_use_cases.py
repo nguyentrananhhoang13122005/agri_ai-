@@ -285,6 +285,56 @@ class CalculateNDVIUseCase:
                 chart_data=chart_data
             )
             
-        except Exception as e:
-            logger.error(f"Error in CalculateNDVIUseCase: {e}")
-            raise HTTPException(status_code=500, detail=str(e))
+        except (RuntimeError, Exception) as e:
+            err_str = str(e)
+            logger.error(f"Error in CalculateNDVIUseCase: {err_str}")
+
+            # If Copernicus credentials are missing/wrong, return mock data for demo/dev
+            is_sentinel_error = any(k in err_str for k in [
+                'COPERNICUS', 'Authentication failed', 'not set',
+                'No Sentinel', 'credential', 'token'
+            ])
+            if is_sentinel_error:
+                logger.warning("Sentinel credentials not configured – returning mock NDVI data")
+                return _generate_mock_ndvi_response(req)
+
+            raise HTTPException(status_code=500, detail=err_str)
+
+
+def _generate_mock_ndvi_response(req) -> "NDVIResponse":
+    """Return realistic mock NDVI data when Sentinel credentials are not configured."""
+    import datetime as dt
+
+    try:
+        start_d = datetime.datetime.strptime(req.start_date.split('T')[0], '%Y-%m-%d').date()
+        end_d = datetime.datetime.strptime(req.end_date.split('T')[0], '%Y-%m-%d').date()
+    except Exception:
+        end_d = datetime.date.today()
+        start_d = end_d - datetime.timedelta(days=60)
+
+    # Generate one point every 5 days (Sentinel-2 revisit)
+    chart_data = []
+    cur = start_d
+    base_ndvi = 0.55 + random.uniform(-0.05, 0.05)
+    while cur <= end_d:
+        val = base_ndvi + random.uniform(-0.08, 0.08)
+        val = round(max(0.1, min(0.9, val)), 2)
+        chart_data.append({'date': cur.strftime('%Y-%m-%d'), 'value': val})
+        cur += datetime.timedelta(days=5)
+
+    if not chart_data:
+        chart_data = [{'date': end_d.strftime('%Y-%m-%d'), 'value': round(base_ndvi, 2)}]
+
+    latest = chart_data[-1]
+    mean_ndvi = round(sum(p['value'] for p in chart_data) / len(chart_data), 2)
+
+    return NDVIResponse(
+        status="success (mock – configure COPERNICUS credentials for real data)",
+        ndvi_geotiff="",
+        image_base64="",
+        mean_ndvi=mean_ndvi,
+        min_ndvi=round(min(p['value'] for p in chart_data), 2),
+        max_ndvi=round(max(p['value'] for p in chart_data), 2),
+        acquisition_date=latest['date'],
+        chart_data=chart_data,
+    )

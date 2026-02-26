@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:openagri_app/screens/admin_panel_screen.dart';
 import 'package:openagri_app/viewmodels/admin_viewmodel.dart';
@@ -68,6 +69,7 @@ class AgriTechApp extends StatelessWidget {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: GoogleFonts.beVietnamPro().fontFamily,
       primaryColor: const Color(0xFF0BDA50),
       scaffoldBackgroundColor: const Color(0xFFF5F8F6),
       colorScheme: const ColorScheme.light(
@@ -152,6 +154,7 @@ class AgriTechApp extends StatelessWidget {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: GoogleFonts.beVietnamPro().fontFamily,
       primaryColor: const Color(0xFF0BDA50),
       scaffoldBackgroundColor: const Color(0xFF102216),
       colorScheme: const ColorScheme.dark(
