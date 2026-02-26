@@ -34,7 +34,12 @@ class PestService {
         ),
       );
 
-      return PestRiskForecastResponseDTO.fromJson(response.data);
+      final result = PestRiskForecastResponseDTO.fromJson(response.data);
+      if (result.warnings.isEmpty && result.pestSummary.isEmpty) {
+        return MockDataService.getMockPestForecast(
+            lat: latitude, lon: longitude);
+      }
+      return result;
     } catch (_) {
       return MockDataService.getMockPestForecast(
           lat: latitude, lon: longitude);

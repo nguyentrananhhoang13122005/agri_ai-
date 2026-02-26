@@ -29,7 +29,12 @@ class _PestForecastTabState extends State<PestForecastTab> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final farmViewModel = context.read<FarmMapViewModel>();
-      farmViewModel.initData();
+      farmViewModel.initData().then((_) {
+        if (!mounted) return;
+        if (farmViewModel.fields.isNotEmpty && _selectedField == null) {
+          _onFieldTapped(farmViewModel.fields.first);
+        }
+      });
     });
   }
 
@@ -470,9 +475,9 @@ class _PestForecastTabState extends State<PestForecastTab> {
   }
 
   Widget _buildRiskSummaryCard(PestRiskForecastResponseDTO forecast) {
-    final bool highRisk = forecast.warnings.any((w) => w.riskLevel == 'high');
+    final bool highRisk = forecast.warnings.any((w) => w.riskLevel.toUpperCase() == 'HIGH');
     final bool mediumRisk =
-        forecast.warnings.any((w) => w.riskLevel == 'medium');
+        forecast.warnings.any((w) => w.riskLevel.toUpperCase() == 'MEDIUM');
 
     Color color;
     Color bgColor;
