@@ -496,11 +496,11 @@ class _SatelliteMonitoringScreenState
   Widget _buildBottomSheet(SatelliteMonitoringViewModel viewModel) {
     return DraggableScrollableSheet(
       controller: _sheetController,
-      initialChildSize: 0.12,
-      minChildSize: 0.12,
+      initialChildSize: 0.16,
+      minChildSize: 0.16,
       maxChildSize: 0.85,
       snap: true,
-      snapSizes: const [0.12, 0.45, 0.85],
+      snapSizes: const [0.16, 0.45, 0.85],
       builder: (context, scrollController) {
         return Container(
           decoration: BoxDecoration(
@@ -516,6 +516,7 @@ class _SatelliteMonitoringScreenState
           ),
           child: ListView(
             controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
             children: [
               // Drag Handle

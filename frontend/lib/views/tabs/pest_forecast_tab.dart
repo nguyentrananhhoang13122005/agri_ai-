@@ -242,13 +242,16 @@ class _PestForecastTabState extends State<PestForecastTab> {
               ),
             ],
           ),
-          child: Column(
+          child: ListView(
+            controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
             children: [
               _buildSheetHandle(),
-              Expanded(
-                child: ListView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.all(20),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildFieldHeader(),
                     const SizedBox(height: 20),

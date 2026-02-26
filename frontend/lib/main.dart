@@ -1,6 +1,7 @@
 // Copyright (c) 2025 CuongKenn and ICTU-OpenAgri Contributors
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -51,6 +52,14 @@ class AgriTechApp extends StatelessWidget {
         title: 'AgriSmart - Nông Nghiệp Thông Minh',
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
+        scrollBehavior: const MaterialScrollBehavior().copyWith(
+          dragDevices: {
+            PointerDeviceKind.mouse,
+            PointerDeviceKind.touch,
+            PointerDeviceKind.stylus,
+            PointerDeviceKind.unknown,
+          },
+        ),
         theme: _buildLightTheme(),
         darkTheme: _buildDarkTheme(),
         themeMode: ThemeMode.light,
