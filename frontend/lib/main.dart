@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:openagri_app/screens/admin_panel_screen.dart';
 import 'package:openagri_app/viewmodels/admin_viewmodel.dart';
+import 'package:openagri_app/viewmodels/ai_chat_viewmodel.dart';
 import 'package:openagri_app/viewmodels/commodity_price_viewmodel.dart';
 import 'package:openagri_app/viewmodels/dashboard_viewmodel.dart';
 import 'package:openagri_app/viewmodels/disease_scan_viewmodel.dart';
@@ -43,6 +44,7 @@ class AgriTechApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AdminViewModel()),
         ChangeNotifierProvider(create: (_) => WeatherViewModel()),
         ChangeNotifierProvider(create: (_) => PestForecastViewModel()),
+        ChangeNotifierProvider(create: (_) => AiChatViewModel()),
       ],
       child: MaterialApp(
         title: 'AgriSmart - Nông Nghiệp Thông Minh',

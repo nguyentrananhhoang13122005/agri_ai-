@@ -38,4 +38,8 @@ api_router.include_router(fiware.router, prefix="/fiware", tags=["fiware"])
 
 # Admin router - import admin endpoints
 from app.presentation.api.admin.admin_router import admin_router
+
+# AI router
+from app.presentation.api.v1.endpoints import ai
+api_router.include_router(ai.router, prefix="/ai", tags=["ai"])
 api_router.include_router(admin_router, prefix="/admin", tags=["admin"])

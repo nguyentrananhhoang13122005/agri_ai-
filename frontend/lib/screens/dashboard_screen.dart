@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../services/ai_service.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import 'satellite_monitoring_screen.dart';
 import 'weather_screen.dart';
@@ -87,6 +88,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                         _buildHeader(),
                         const SizedBox(height: 24),
                         _buildStatsGrid(isDesktop, isTablet, viewModel),
+                        const SizedBox(height: 24),
+                        _AiInsightsCard(viewModel: viewModel),
                         const SizedBox(height: 24),
                         _buildMainContent(isDesktop, isTablet, viewModel),
                       ],
@@ -839,4 +842,251 @@ class _StatCardData {
     required this.color,
     this.onTap,
   });
+}
+
+// ─────────────────────────────────────────────────────────
+// AI Insights Card
+// ─────────────────────────────────────────────────────────
+class _AiInsightsCard extends StatefulWidget {
+  final DashboardViewModel viewModel;
+  const _AiInsightsCard({required this.viewModel});
+
+  @override
+  State<_AiInsightsCard> createState() => _AiInsightsCardState();
+}
+
+class _AiInsightsCardState extends State<_AiInsightsCard> {
+  bool _loading = false;
+  Map<String, dynamic>? _insights;
+  String? _error;
+
+  String _riskColor(String level) {
+    switch (level) {
+      case 'high':
+        return '🔴';
+      case 'medium':
+        return '🟡';
+      case 'low':
+        return '🟢';
+      default:
+        return '⚪';
+    }
+  }
+
+  Future<void> _loadInsights() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      final vm = widget.viewModel;
+      final w = vm.weather;
+      final weatherCtx = {
+        'temperature': w.temperature,
+        'humidity': w.humidity,
+        'description': w.condition,
+      };
+
+      final result = await AiService().generateInsights(weather: weatherCtx);
+      setState(() => _insights = result);
+    } catch (e) {
+      setState(
+          () => _error = e.toString().replaceAll('Exception: ', ''));
+    } finally {
+      setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE8F5E9)),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2))
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF00C853).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.smart_toy_outlined,
+                      color: Color(0xFF00C853), size: 20),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Phân tích AI',
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF111813))),
+                      Text('AgriBot phân tích dữ liệu nông trại',
+                          style:
+                              TextStyle(fontSize: 12, color: Colors.grey)),
+                    ],
+                  ),
+                ),
+                if (_insights == null && !_loading)
+                  ElevatedButton.icon(
+                    onPressed: _loadInsights,
+                    icon: const Icon(Icons.auto_awesome, size: 16),
+                    label: const Text('Phân tích'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF00C853),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      textStyle: const TextStyle(fontSize: 13),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      elevation: 0,
+                    ),
+                  ),
+                if (_insights != null)
+                  IconButton(
+                    icon: const Icon(Icons.refresh,
+                        size: 18, color: Colors.grey),
+                    onPressed: _loading ? null : _loadInsights,
+                    tooltip: 'Làm mới',
+                  ),
+              ],
+            ),
+
+            if (_loading) ...[
+              const SizedBox(height: 16),
+              const Center(
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(
+                        color: Color(0xFF00C853), strokeWidth: 2),
+                    SizedBox(height: 8),
+                    Text('AgriBot đang phân tích...',
+                        style:
+                            TextStyle(color: Colors.grey, fontSize: 13)),
+                  ],
+                ),
+              ),
+            ],
+
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline,
+                        color: Colors.red.shade400, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: Text(_error!,
+                            style: TextStyle(
+                                color: Colors.red.shade700,
+                                fontSize: 13))),
+                  ],
+                ),
+              ),
+            ],
+
+            if (_insights != null && !_loading) ...[
+              const SizedBox(height: 16),
+              // Risk level badge
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5F8F6),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFE0E0E0)),
+                ),
+                child: Text(
+                  '${_riskColor(_insights!['risk_level'] ?? '')} Mức rủi ro: ${_insights!['risk_reason'] ?? _insights!['risk_level'] ?? ''}',
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Insights
+              if ((_insights!['insights'] as List?)?.isNotEmpty ?? false) ...[
+                const Text('📊 Nhận xét',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: Color(0xFF374151))),
+                const SizedBox(height: 6),
+                ...(_insights!['insights'] as List)
+                    .map<Widget>((insight) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('• ',
+                                  style: TextStyle(
+                                      color: Color(0xFF00C853),
+                                      fontWeight: FontWeight.bold)),
+                              Expanded(
+                                  child: Text(insight.toString(),
+                                      style:
+                                          const TextStyle(fontSize: 13.5))),
+                            ],
+                          ),
+                        )),
+                const SizedBox(height: 8),
+              ],
+
+              // Recommendations
+              if ((_insights!['recommendations'] as List?)?.isNotEmpty ??
+                  false) ...[
+                const Text('💡 Khuyến nghị',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: Color(0xFF374151))),
+                const SizedBox(height: 6),
+                ...(_insights!['recommendations'] as List)
+                    .map<Widget>((rec) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('→ ',
+                                  style: TextStyle(
+                                      color: Color(0xFF00C853),
+                                      fontWeight: FontWeight.bold)),
+                              Expanded(
+                                  child: Text(rec.toString(),
+                                      style:
+                                          const TextStyle(fontSize: 13.5))),
+                            ],
+                          ),
+                        )),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }

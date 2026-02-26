@@ -2,11 +2,15 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
+import 'package:openagri_app/screens/ai_chat_screen.dart';
 import 'package:openagri_app/screens/dashboard_screen.dart';
 import 'package:openagri_app/screens/disease_scan_screen.dart';
 import 'package:openagri_app/screens/farm_map_screen.dart';
 import 'package:openagri_app/screens/market_screen.dart';
 import 'package:openagri_app/screens/profile_screen.dart';
+import 'package:provider/provider.dart';
+
+import '../viewmodels/ai_chat_viewmodel.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -23,6 +27,10 @@ class _MainLayoutState extends State<MainLayout> {
     const FarmMapScreen(),
     const DiseaseScanScreen(),
     const MarketScreen(),
+    ChangeNotifierProvider(
+      create: (_) => AiChatViewModel(),
+      child: const AiChatScreen(),
+    ),
     const ProfileScreen(),
   ];
 
@@ -60,6 +68,11 @@ class _MainLayoutState extends State<MainLayout> {
             icon: Icon(Icons.storefront_outlined),
             selectedIcon: Icon(Icons.storefront),
             label: 'Thị trường',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.smart_toy_outlined),
+            selectedIcon: Icon(Icons.smart_toy),
+            label: 'AgriBot',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
