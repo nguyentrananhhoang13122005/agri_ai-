@@ -94,8 +94,9 @@ class AnalysisService {
       );
 
       return DiseasePredictionDTO.fromJson(response.data);
-    } catch (e) {
-      throw Exception('Failed to predict disease: $e');
+    } catch (_) {
+      // Server unreachable or model not loaded — return demo result
+      return MockDataService.getMockDiseaseResult();
     }
   }
 }

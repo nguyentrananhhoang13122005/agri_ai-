@@ -21,6 +21,7 @@ class FarmMapViewModel extends ChangeNotifier {
   bool _isDrawingComplete = false;
   LatLng? _currentLocation;
   bool _isLoading = false;
+  bool _isInitialized = false;
 
   // Getters
   List<CropField> get fields => _fields;
@@ -33,12 +34,15 @@ class FarmMapViewModel extends ChangeNotifier {
 
   // Initialize
   Future<void> initData() async {
+    // Skip if already loaded — avoids re-fetching every time tab is opened
+    if (_isInitialized) return;
     _isLoading = true;
     notifyListeners();
 
     await _getCurrentLocation();
     await _fetchFarms();
 
+    _isInitialized = true;
     _isLoading = false;
     notifyListeners();
   }

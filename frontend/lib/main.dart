@@ -19,6 +19,7 @@ import 'package:openagri_app/views/splash_view.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/main_layout.dart';
+import 'services/navigation_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +46,7 @@ class AgriTechApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'AgriSmart - Nông Nghiệp Thông Minh',
+        navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         theme: _buildLightTheme(),
         darkTheme: _buildDarkTheme(),

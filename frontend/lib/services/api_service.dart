@@ -4,6 +4,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../config/api_config.dart';
+import 'auth_service.dart';
+import 'navigation_service.dart';
 
 class ApiService {
   static final ApiService _instance = ApiService._internal();
@@ -55,6 +57,17 @@ class ApiService {
             print(
                 'ERROR[${e.response?.statusCode}] => PATH: ${e.requestOptions.path}');
           }
+
+          // Token expired or unauthorized → clear token and redirect to login
+          if (e.response?.statusCode == 401) {
+            AuthService().logout().then((_) {
+              navigatorKey.currentState?.pushNamedAndRemoveUntil(
+                '/login',
+                (route) => false,
+              );
+            });
+          }
+
           return handler.next(e);
         },
       ),

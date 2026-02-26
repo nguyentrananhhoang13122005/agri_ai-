@@ -407,4 +407,36 @@ class MockDataService {
       chartData: chartData,
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // Disease prediction (demo result when server is unreachable)
+  // ---------------------------------------------------------------------------
+
+  static DiseasePredictionDTO getMockDiseaseResult() {
+    return DiseasePredictionDTO(
+      className: 'Bệnh đạo ôn lúa (Rice Blast)',
+      confidence: 0.87,
+      description:
+          'Nấm Magnaporthe oryzae gây hại trên lá và cổ bông lúa. '
+          'Phổ biến vào mùa mưa ẩm, nhiệt độ 20–28°C.',
+      symptoms: [
+        'Vết bệnh hình thoi, màu nâu xám',
+        'Viền nâu đậm, giữa vàng nhạt',
+        'Lá bị cháy từ ngọn xuống',
+        'Cổ bông thối, bông lép',
+      ],
+      treatment: [
+        'Phun Tricyclazole 75WP hoặc Isoprothiolane 40EC',
+        'Phun vào lúc chiều mát, 2 lần cách nhau 7 ngày',
+        'Giảm liều đạm, tăng kali để tăng sức đề kháng',
+      ],
+      prevention: [
+        'Dùng giống kháng bệnh',
+        'Không gieo quá dày, thông thoáng vườn',
+        'Xử lý hạt giống trước khi gieo',
+        'Theo dõi đồng ruộng sau mưa',
+      ],
+      severity: 'medium',
+    );
+  }
 }

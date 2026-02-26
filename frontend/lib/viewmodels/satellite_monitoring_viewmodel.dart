@@ -20,6 +20,7 @@ class SatelliteMonitoringViewModel extends ChangeNotifier {
   List<CropField> _fields = [];
   CropField? _selectedField;
   bool _isLoading = false;
+  bool _isInitialized = false;
   List<SoilAnalysisModel> _soilData = [];
 
   String _mapMode = 'NDVI';
@@ -46,6 +47,9 @@ class SatelliteMonitoringViewModel extends ChangeNotifier {
 
   // Initialize
   Future<void> initData({String? initialFieldId}) async {
+    // Skip if already loaded - avoids re-fetching every time tab is opened
+    if (_isInitialized && initialFieldId == null) return;
+
     _isLoading = true;
     notifyListeners();
 
@@ -76,6 +80,7 @@ class SatelliteMonitoringViewModel extends ChangeNotifier {
       _fields = mockDtos.map(_mapDtoToCropField).toList();
       _selectedField = _fields.isNotEmpty ? _fields.first : null;
     } finally {
+      _isInitialized = true;
       _isLoading = false;
       notifyListeners();
     }

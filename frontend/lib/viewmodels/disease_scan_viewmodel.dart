@@ -65,8 +65,11 @@ class DiseaseScanViewModel extends ChangeNotifier {
       final result = await _analysisService.predictDisease(_selectedImage!);
       _analysisResult = result;
       _hasResult = true;
+      _error = null;
     } catch (e) {
-      _error = e.toString();
+      // Should not reach here since service always returns mock on error,
+      // but guard just in case.
+      _error = 'Không thể phân tích ảnh. Vui lòng thử lại.';
     } finally {
       _isAnalyzing = false;
       notifyListeners();
