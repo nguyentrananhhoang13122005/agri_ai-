@@ -274,6 +274,12 @@ class WeatherService {
         "weather_code": List.filled(24, 1),
         "wind_speed_10m": List.filled(24, 10.0),
         "precipitation_probability": List.filled(24, 0),
+        "soil_moisture": [
+          0.32, 0.31, 0.31, 0.30, 0.30, 0.30,
+          0.33, 0.34, 0.35, 0.36, 0.36, 0.35,
+          0.34, 0.33, 0.33, 0.34, 0.35, 0.36,
+          0.37, 0.37, 0.36, 0.35, 0.34, 0.33,
+        ],
       },
       "daily": {
         "time": dailyTimes,

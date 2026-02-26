@@ -211,10 +211,20 @@ class DashboardViewModel extends ChangeNotifier {
         }
       }
 
+      // If soil_moisture not in API response, use fallback
+      if (_soilMoistureHistory.isEmpty) {
+        _soilMoistureHistory = [62, 68, 55, 72, 65, 70, 67];
+      }
+
       _updateStats();
       notifyListeners();
     } catch (e) {
-      // Keep using mock data if fetch fails
+      // Fallback mock soil moisture history
+      if (_soilMoistureHistory.isEmpty) {
+        _soilMoistureHistory = [62, 68, 55, 72, 65, 70, 67];
+        _updateStats();
+        notifyListeners();
+      }
     }
   }
 
