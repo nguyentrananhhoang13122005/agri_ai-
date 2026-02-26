@@ -813,7 +813,7 @@ class _SatelliteMonitoringScreenState
 
     final distanceKm = viewModel.distanceToSoil(soil);
 
-    Widget _infoRow(String label, String value) {
+    Widget infoRow(String label, String value) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
@@ -842,8 +842,8 @@ class _SatelliteMonitoringScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: const [
+        const Row(
+          children: [
             Icon(Icons.terrain, color: Color(0xFF0BDA50), size: 20),
             SizedBox(width: 8),
             Text(
@@ -866,22 +866,22 @@ class _SatelliteMonitoringScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _infoRow('Tỉnh/TP', soil.provinceName),
+              infoRow('Tỉnh/TP', soil.provinceName),
               if (distanceKm != null)
-                _infoRow('Khoảng cách',
+                infoRow('Khoảng cách',
                     '${distanceKm.toStringAsFixed(1)} km'),
-              _infoRow('pH', soil.pH != null ? soil.pH!.toStringAsFixed(1) : '-'),
-              _infoRow(
+              infoRow('pH', soil.pH != null ? soil.pH!.toStringAsFixed(1) : '-'),
+              infoRow(
                   'Nitơ (g/kg)', soil.nitrogen != null ? soil.nitrogen!.toStringAsFixed(2) : '-'),
-              _infoRow('Lân (g/kg)',
+              infoRow('Lân (g/kg)',
                   soil.phosphorus != null ? soil.phosphorus!.toStringAsFixed(2) : '-'),
-              _infoRow('Kali (g/kg)',
+              infoRow('Kali (g/kg)',
                   soil.potassium != null ? soil.potassium!.toStringAsFixed(2) : '-'),
-              _infoRow('% hữu cơ',
+              infoRow('% hữu cơ',
                   soil.organicMatter != null ? soil.organicMatter!.toStringAsFixed(1) : '-'),
-              _infoRow('Độ ẩm (%)',
+              infoRow('Độ ẩm (%)',
                   soil.moisture != null ? soil.moisture!.toStringAsFixed(1) : '-'),
-              _infoRow('Loại đất', soil.soilType ?? '-'),
+              infoRow('Loại đất', soil.soilType ?? '-'),
               if (soil.recommendedCrops != null && soil.recommendedCrops!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 const Text(

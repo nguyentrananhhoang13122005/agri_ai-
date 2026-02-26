@@ -11,7 +11,6 @@ class PestForecastViewModel extends ChangeNotifier {
 
   // Cache by coordinates (rounded to 3 decimal places ~100m precision)
   final Map<String, PestRiskForecastResponseDTO> _cache = {};
-  String? _currentCacheKey;
 
   PestRiskForecastResponseDTO? get forecast => _forecast;
   bool get isLoading => _isLoading;
@@ -34,7 +33,6 @@ class PestForecastViewModel extends ChangeNotifier {
     // Return cached data if available
     if (_cache.containsKey(cacheKey)) {
       _forecast = _cache[cacheKey];
-      _currentCacheKey = cacheKey;
       notifyListeners();
       return;
     }
@@ -54,7 +52,6 @@ class PestForecastViewModel extends ChangeNotifier {
       // Cache the result
       if (_forecast != null) {
         _cache[cacheKey] = _forecast!;
-        _currentCacheKey = cacheKey;
       }
     } catch (e) {
       _errorMessage = e.toString();
@@ -67,6 +64,5 @@ class PestForecastViewModel extends ChangeNotifier {
 
   void clearCache() {
     _cache.clear();
-    _currentCacheKey = null;
   }
 }

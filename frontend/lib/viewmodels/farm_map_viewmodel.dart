@@ -8,6 +8,7 @@ import '../models/api_models.dart';
 import '../models/crop_field.dart';
 import '../services/farm_service.dart';
 import '../services/location_service.dart';
+import '../services/mock_data_service.dart';
 
 class FarmMapViewModel extends ChangeNotifier {
   final LocationService _locationService = LocationService();
@@ -45,10 +46,17 @@ class FarmMapViewModel extends ChangeNotifier {
   Future<void> _fetchFarms() async {
     try {
       final farmDtos = await _farmService.getMyFarms();
-      _fields = farmDtos.map((dto) => _mapDtoToCropField(dto)).toList();
+      if (farmDtos.isEmpty) {
+        _fields = MockDataService.getMockFarms()
+            .map((dto) => _mapDtoToCropField(dto))
+            .toList();
+      } else {
+        _fields = farmDtos.map((dto) => _mapDtoToCropField(dto)).toList();
+      }
     } catch (e) {
-      // Fallback to mock data if fetch fails? Or empty?
-      // _fields = CropField.getMockFields();
+      _fields = MockDataService.getMockFarms()
+          .map((dto) => _mapDtoToCropField(dto))
+          .toList();
     }
   }
 

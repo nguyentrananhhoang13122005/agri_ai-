@@ -7,6 +7,7 @@ import '../models/api_models.dart';
 import '../models/dashboard_data.dart';
 import '../services/analysis_service.dart';
 import '../services/farm_service.dart';
+import '../services/mock_data_service.dart';
 import '../services/weather_service.dart';
 
 class DashboardViewModel extends ChangeNotifier {
@@ -68,7 +69,12 @@ class DashboardViewModel extends ChangeNotifier {
       // Fetch NDVI for each farm in background
       _fetchNdviForFarms(farmDtos);
     } catch (e) {
-      _fields = []; // No mock data on error
+      // Fallback to mock farms so dashboard is never blank
+      final mockDtos = MockDataService.getMockFarms();
+      _fields = mockDtos.map((dto) => _mapDtoToFieldStatus(dto)).toList();
+      if (_selectedFarmId == null && _fields.isNotEmpty) {
+        _selectedFarmId = _fields.first.id;
+      }
       _updateStats();
     }
   }

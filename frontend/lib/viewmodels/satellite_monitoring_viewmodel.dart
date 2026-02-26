@@ -6,8 +6,9 @@ import 'package:latlong2/latlong.dart';
 import '../models/api_models.dart';
 import '../models/crop_field.dart';
 import '../services/analysis_service.dart';
-import '../services/soil_service.dart';
 import '../services/farm_service.dart';
+import '../services/mock_data_service.dart';
+import '../services/soil_service.dart';
 
 class SatelliteMonitoringViewModel extends ChangeNotifier {
   final FarmService _farmService = FarmService();
@@ -70,9 +71,10 @@ class SatelliteMonitoringViewModel extends ChangeNotifier {
         _selectedField = _fields.first;
       }
     } catch (e) {
-      // API failed - keep empty list, don't use mock data
-      _fields = [];
-      _selectedField = null;
+      // API failed - use mock farms so screen is never blank
+      final mockDtos = MockDataService.getMockFarms();
+      _fields = mockDtos.map(_mapDtoToCropField).toList();
+      _selectedField = _fields.isNotEmpty ? _fields.first : null;
     } finally {
       _isLoading = false;
       notifyListeners();

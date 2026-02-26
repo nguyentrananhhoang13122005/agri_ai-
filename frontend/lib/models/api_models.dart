@@ -851,7 +851,7 @@ class SoilAnalysisModel {
       }
     }
 
-    double? _propNum(String key) {
+    double? propNum(String key) {
       final prop = json[key];
       if (prop is Map && prop['value'] != null) {
         return (prop['value'] as num).toDouble();
@@ -862,12 +862,12 @@ class SoilAnalysisModel {
     return SoilAnalysisModel(
       provinceName:
           json['provinceName']?['value']?.toString() ?? 'Không rõ địa phương',
-      pH: _propNum('pH'),
-      nitrogen: _propNum('nitrogen'),
-      phosphorus: _propNum('phosphorus'),
-      potassium: _propNum('potassium'),
-      organicMatter: _propNum('organicMatter'),
-      moisture: _propNum('moisture'),
+      pH: propNum('pH'),
+      nitrogen: propNum('nitrogen'),
+      phosphorus: propNum('phosphorus'),
+      potassium: propNum('potassium'),
+      organicMatter: propNum('organicMatter'),
+      moisture: propNum('moisture'),
       soilType: json['soilType']?['value']?.toString(),
       recommendedCrops: (json['recommendedCrops']?['value'] as List?)
           ?.map((e) => e.toString())
