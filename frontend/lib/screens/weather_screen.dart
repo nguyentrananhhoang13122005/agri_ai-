@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import '../models/api_models.dart';
 import '../viewmodels/weather_viewmodel.dart';
 
 class WeatherScreen extends StatefulWidget {
@@ -72,9 +73,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
                                 const SizedBox(height: 24),
                                 _buildForecastSection(viewModel),
                                 const SizedBox(height: 24),
+                                _buildAiAnalysisSection(viewModel),
+                                const SizedBox(height: 24),
                                 _buildMapSection(viewModel),
                                 const SizedBox(height: 24),
-                                _buildAdviceSection(),
                               ],
                             ],
                           ),
@@ -185,25 +187,68 @@ class _WeatherScreenState extends State<WeatherScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: 'Khu vực 1',
-                  icon: const Icon(Icons.expand_more, color: Colors.grey),
-                  items: ['Khu vực 1', 'Khu vực 2', 'Khu vực 3']
-                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                      .toList(),
-                  onChanged: (v) {},
+            if (viewModel.farms.isNotEmpty)
+              Container(
+                height: 48,
+                constraints: const BoxConstraints(maxWidth: 160),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<FarmAreaResponseDTO>(
+                    value: viewModel.selectedFarm,
+                    isExpanded: true,
+                    icon: const Icon(Icons.expand_more, color: Colors.grey),
+                    selectedItemBuilder: (context) => viewModel.farms
+                        .map(
+                          (farm) => Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              farm.name,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    items: viewModel.farms
+                        .map(
+                          (farm) => DropdownMenuItem(
+                            value: farm,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  farm.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                ),
+                                if (farm.cropType != null)
+                                  Text(
+                                    farm.cropType!,
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.grey.shade600),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (farm) {
+                      if (farm != null) viewModel.selectFarm(farm);
+                    },
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ],
@@ -613,49 +658,235 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildAdviceSection() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF13EC5B), Color(0xFF0BDA50)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
+  Widget _buildAiAnalysisSection(WeatherViewModel viewModel) {
+    final riskColors = {
+      'low': const Color(0xFF0BDA50),
+      'medium': Colors.orange,
+      'high': Colors.red,
+    };
+    final riskLabels = {
+      'low': 'Thấp',
+      'medium': 'Trung bình',
+      'high': 'Cao',
+    };
+
+    if (viewModel.isLoadingAnalysis) {
+      return Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-            child:
-                const Icon(Icons.lightbulb, color: Color(0xFF0BDA50), size: 32),
+          ],
+        ),
+        child: const Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Color(0xFF0BDA50),
+              ),
+            ),
+            SizedBox(width: 12),
+            Text('AI đang phân tích thời tiết...',
+                style: TextStyle(color: Colors.grey)),
+          ],
+        ),
+      );
+    }
+
+    final analysis = viewModel.aiAnalysis;
+    if (analysis == null) return const SizedBox();
+
+    final riskLevel = analysis['risk_level'] as String? ?? 'unknown';
+    final riskColor = riskColors[riskLevel] ?? Colors.grey;
+    final riskLabel = riskLabels[riskLevel] ?? 'Không xác định';
+    final summary = analysis['summary'] as String? ?? '';
+    final insights = (analysis['insights'] as List?)?.cast<String>() ?? [];
+    final recommendations =
+        (analysis['recommendations'] as List?)?.cast<String>() ?? [];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-          const SizedBox(width: 16),
-          const Expanded(
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF13EC5B), Color(0xFF0BDA50)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.smart_toy,
+                      color: Color(0xFF0BDA50), size: 22),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Phân tích AI nông vụ',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, color: riskColor, size: 10),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Rủi ro: $riskLabel',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: riskColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Body
+          Padding(
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Lời khuyên nông vụ',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                // Summary
+                if (summary.isNotEmpty) ...[
+                  Text(
+                    summary,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF333333),
+                      height: 1.5,
+                    ),
                   ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Hôm nay độ ẩm cao, hãy chú ý thoát nước cho cây trồng để tránh ngập úng.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
+                  const SizedBox(height: 16),
+                ],
+                // Insights
+                if (insights.isNotEmpty) ...[
+                  const Text(
+                    'Nhận xét',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF111813),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  ...insights.map(
+                    (insight) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline,
+                              size: 16, color: Color(0xFF61896F)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(insight,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF444444),
+                                    height: 1.4)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                // Recommendations
+                if (recommendations.isNotEmpty) ...[
+                  const Text(
+                    'Khuyến nghị hành động',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF111813),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...recommendations.asMap().entries.map(
+                    (e) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 22,
+                            height: 22,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF0BDA50),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '${e.key + 1}',
+                                style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(e.value,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF444444),
+                                    height: 1.4)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

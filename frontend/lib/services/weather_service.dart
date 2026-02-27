@@ -113,6 +113,7 @@ class WeatherService {
     final current = {
       'temperature_2m': dto.current.temperature2m,
       'relative_humidity_2m': dto.current.relativeHumidity2m,
+      'apparent_temperature': dto.current.apparentTemperature ?? dto.current.temperature2m,
       'weather_code': dto.current.weatherCode,
       'wind_speed_10m': dto.current.windSpeed10m,
       'precipitation': dto.current.precipitation,
@@ -141,6 +142,11 @@ class WeatherService {
       'current': current,
       'hourly': hourly,
       'daily': daily,
+      'location': {
+        'name': dto.location.name,
+        'country': dto.location.country,
+        'address': dto.location.address,
+      },
     };
   }
 

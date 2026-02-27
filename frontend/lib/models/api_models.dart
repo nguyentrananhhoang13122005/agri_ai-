@@ -560,6 +560,7 @@ class CurrentWeatherDTO {
   final String time;
   final double temperature2m;
   final int relativeHumidity2m;
+  final double? apparentTemperature;
   final int weatherCode;
   final double windSpeed10m;
   final double precipitation;
@@ -569,6 +570,7 @@ class CurrentWeatherDTO {
     required this.time,
     required this.temperature2m,
     required this.relativeHumidity2m,
+    this.apparentTemperature,
     required this.weatherCode,
     required this.windSpeed10m,
     required this.precipitation,
@@ -578,11 +580,12 @@ class CurrentWeatherDTO {
   factory CurrentWeatherDTO.fromJson(Map<String, dynamic> json) {
     return CurrentWeatherDTO(
       time: json['time'],
-      temperature2m: json['temperature_2m'],
+      temperature2m: (json['temperature_2m'] as num).toDouble(),
       relativeHumidity2m: json['relative_humidity_2m'],
+      apparentTemperature: (json['apparent_temperature'] as num?)?.toDouble(),
       weatherCode: json['weather_code'],
-      windSpeed10m: json['wind_speed_10m'],
-      precipitation: json['precipitation'],
+      windSpeed10m: (json['wind_speed_10m'] as num).toDouble(),
+      precipitation: (json['precipitation'] as num).toDouble(),
       isDay: json['is_day'],
     );
   }

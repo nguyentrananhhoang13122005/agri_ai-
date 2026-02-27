@@ -16,12 +16,15 @@ from app.application.use_cases.weather_use_cases import (
 from app.application.dto.weather_dto import (
     ForecastResponseDTO,
     LocationSearchResponseDTO,
-    ReverseGeocodeDTO
+    ReverseGeocodeDTO,
+    WeatherAnalysisDTO,
+    WeatherAnalysisRequestDTO,
 )
 from app.infrastructure.external_services.weather_service import (
     OpenMeteoService,
     PhotonGeocodingService
 )
+from app.infrastructure.external_services.gemini_service import GeminiService
 from app.domain.entities.user import User
 from app.presentation.deps import get_current_user
 
@@ -148,4 +151,63 @@ async def get_location_details(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to reverse geocode location"
+        )
+
+
+_WMO_DESCRIPTIONS = {
+    0: "Trời quang", 1: "Chủ yếu là nắng", 2: "Có mây", 3: "Nhiều mây",
+    45: "Sương mù", 48: "Sương mù có băng",
+    51: "Mưa phùn nhẹ", 53: "Mưa phùn", 55: "Mưa phùn dày",
+    61: "Mưa nhẹ", 63: "Mưa vừa", 65: "Mưa to",
+    80: "Mưa rào nhẹ", 81: "Mưa rào vừa", 82: "Mưa rào mạnh",
+    95: "Dông", 96: "Dông có mưa đá", 99: "Dông mạnh có mưa đá",
+}
+
+
+@router.post(
+    "/analysis",
+    response_model=WeatherAnalysisDTO,
+    summary="AI weather analysis",
+    description="Use Gemini AI to analyse current weather and generate agricultural advice"
+)
+async def get_weather_analysis(
+    payload: WeatherAnalysisRequestDTO,
+    current_user: User = Depends(get_current_user),
+) -> WeatherAnalysisDTO:
+    """
+    Generate AI-powered agricultural advice from current weather data.
+
+    - **location**: Location / farm name
+    - **temperature**: Current temperature (°C)
+    - **apparent_temperature**: Feels-like temperature (°C)
+    - **humidity**: Relative humidity (%)
+    - **weather_code**: WMO weather code
+    - **wind_speed**: Wind speed (km/h)
+    - **precipitation**: Precipitation (mm)
+    - **temp_max / temp_min**: 7-day forecast extremes
+    - **crop_type**: Optional crop type for context
+    """
+    try:
+        gemini = GeminiService()
+        weather_desc = _WMO_DESCRIPTIONS.get(payload.weather_code, "Không xác định")
+        result = await gemini.analyze_weather(
+            location=payload.location,
+            temperature=payload.temperature,
+            apparent_temperature=payload.apparent_temperature,
+            humidity=payload.humidity,
+            weather_desc=weather_desc,
+            wind_speed=payload.wind_speed,
+            precipitation=payload.precipitation,
+            temp_max=payload.temp_max,
+            temp_min=payload.temp_min,
+            crop_type=payload.crop_type or "Không xác định",
+        )
+        return WeatherAnalysisDTO(**result)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
+    except Exception as e:
+        logger.error(f"Weather analysis error: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Không thể tạo phân tích AI lúc này",
         )

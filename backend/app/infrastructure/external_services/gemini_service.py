@@ -49,8 +49,28 @@ Yêu cầu định dạng JSON:
 
 Chỉ trả về JSON, không có văn bản thêm."""
 
-_MODEL = "gemini-3-flash-preview"
-_FALLBACK_MODEL = "gemini-2.5-flash"
+_WEATHER_ANALYSIS_PROMPT = """Bạn là chuyên gia nông nghiệp AI. Phân tích dữ liệu thời tiết và đưa ra tư vấn nông vụ thực tế.
+
+Thông tin thời tiết tại {location}:
+- Nhiệt độ hiện tại: {temperature}°C (cảm giác như {apparent_temperature}°C)
+- Độ ẩm không khí: {humidity}%
+- Tình trạng thời tiết: {weather_desc}
+- Tốc độ gió: {wind_speed} km/h
+- Lượng mưa: {precipitation} mm
+- Dự báo 7 ngày – cao nhất: {temp_max}°C / thấp nhất: {temp_min}°C
+- Loại cây trồng: {crop_type}
+
+Trả về JSON theo định dạng sau (không có văn bản ngoài JSON):
+{{
+  "summary": "Tóm tắt điều kiện thời tiết và tác động nông vụ trong 2-3 câu.",
+  "insights": ["nhận xét cụ thể 1", "nhận xét cụ thể 2", "nhận xét cụ thể 3"],
+  "recommendations": ["hành động cụ thể 1", "hành động cụ thể 2", "hành động cụ thể 3"],
+  "risk_level": "low|medium|high",
+  "risk_reason": "Lý do mức rủi ro (ngắn)"
+}}"""
+
+_MODEL = "gemini-2.5-flash-preview-04-17"
+_FALLBACK_MODEL = "gemini-2.0-flash"
 
 
 class GeminiService:
@@ -157,6 +177,81 @@ class GeminiService:
             logger.error(f"Gemini insight JSON parse error: {e}. Raw: {raw_text[:300] if raw_text else 'None'}")
             return {
                 "insights": ["Không thể phân tích dữ liệu lúc này."],
+                "recommendations": [],
+                "risk_level": "unknown",
+                "risk_reason": "Lỗi parse JSON từ AI",
+            }
+
+    async def analyze_weather(
+        self,
+        location: str,
+        temperature: float,
+        apparent_temperature: float,
+        humidity: int,
+        weather_desc: str,
+        wind_speed: float,
+        precipitation: float,
+        temp_max: float,
+        temp_min: float,
+        crop_type: str = "Không xác định",
+    ) -> dict:
+        """Analyse weather data and return structured agricultural advice."""
+        client = self._get_client()
+        prompt = _WEATHER_ANALYSIS_PROMPT.format(
+            location=location,
+            temperature=temperature,
+            apparent_temperature=apparent_temperature,
+            humidity=humidity,
+            weather_desc=weather_desc,
+            wind_speed=wind_speed,
+            precipitation=precipitation,
+            temp_max=temp_max,
+            temp_min=temp_min,
+            crop_type=crop_type,
+        )
+        config = types.GenerateContentConfig(
+            temperature=0.4,
+            max_output_tokens=1024,
+        )
+
+        raw_text: Optional[str] = None
+        for model in (_MODEL, _FALLBACK_MODEL):
+            try:
+                response = await client.aio.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config=config,
+                )
+                if model != _MODEL:
+                    logger.info(f"Gemini weather analysis: used fallback model '{model}'")
+                raw_text = response.text.strip()
+                break
+            except Exception as e:
+                logger.warning(f"Gemini weather analysis model '{model}' failed: {e}")
+                if model == _FALLBACK_MODEL:
+                    return {
+                        "summary": "Không thể tải phân tích AI lúc này.",
+                        "insights": [],
+                        "recommendations": [],
+                        "risk_level": "unknown",
+                        "risk_reason": str(e),
+                    }
+
+        try:
+            text = re.sub(r"^```(?:json)?\s*", "", raw_text)
+            text = re.sub(r"\s*```$", "", text).strip()
+            if not text.startswith("{"):
+                match = re.search(r"\{.*\}", text, re.DOTALL)
+                if match:
+                    text = match.group(0)
+                else:
+                    raise json.JSONDecodeError("No JSON object", text, 0)
+            return json.loads(text)
+        except json.JSONDecodeError as e:
+            logger.error(f"Gemini weather analysis JSON parse error: {e}. Raw: {raw_text[:300] if raw_text else 'None'}")
+            return {
+                "summary": "Không thể phân tích dữ liệu thời tiết lúc này.",
+                "insights": [],
                 "recommendations": [],
                 "risk_level": "unknown",
                 "risk_reason": "Lỗi parse JSON từ AI",

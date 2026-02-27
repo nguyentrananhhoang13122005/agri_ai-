@@ -50,7 +50,7 @@ class OpenMeteoService:
                     params={
                         "latitude": latitude,
                         "longitude": longitude,
-                        "current": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation,is_day",
+                        "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,is_day",
                         "hourly": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation,soil_moisture_0_to_1cm",
                         "forecast_days": (hours_ahead // 24) + 1,
                         "timezone": "auto"
@@ -104,9 +104,13 @@ class OpenMeteoService:
 
 
 class PhotonGeocodingService:
-    """Service for Photon API (reverse geocoding and location search)."""
+    """Service for Photon API (reverse geocoding and location search) with Nominatim fallback."""
     
     BASE_URL = "https://photon.komoot.io"
+    NOMINATIM_URL = "https://nominatim.openstreetmap.org"
+    HEADERS = {
+        "User-Agent": "ClosedAgri/1.0 (https://github.com/ICTU-OpenAgri/Closed-Agri; contact@openagri.example.com)"
+    }
     
     def __init__(self, timeout: int = 10):
         self.timeout = timeout
@@ -136,7 +140,7 @@ class PhotonGeocodingService:
         if country_codes:
             params["osm_tag"] = ",".join(country_codes)
         
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(headers=self.HEADERS) as client:
             try:
                 response = await client.get(
                     f"{self.BASE_URL}/api",
@@ -149,6 +153,75 @@ class PhotonGeocodingService:
                 logger.error(f"Error searching location: {str(e)}")
                 raise Exception(f"Failed to search location: {str(e)}")
     
+    async def _reverse_geocode_photon(
+        self,
+        client: httpx.AsyncClient,
+        latitude: float,
+        longitude: float,
+        limit: int,
+    ) -> Dict[str, Any]:
+        """Attempt reverse geocoding via Photon (komoot)."""
+        params = {
+            "lat": latitude,
+            "lon": longitude,
+            "limit": min(limit, 10),
+        }
+        response = await client.get(
+            f"{self.BASE_URL}/reverse",
+            params=params,
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    async def _reverse_geocode_nominatim(
+        self,
+        client: httpx.AsyncClient,
+        latitude: float,
+        longitude: float,
+    ) -> Dict[str, Any]:
+        """
+        Fallback reverse geocoding via Nominatim (OpenStreetMap).
+        Converts the Nominatim response to a Photon-compatible GeoJSON structure.
+        """
+        params = {
+            "lat": latitude,
+            "lon": longitude,
+            "format": "jsonv2",
+            "addressdetails": 1,
+        }
+        response = await client.get(
+            f"{self.NOMINATIM_URL}/reverse",
+            params=params,
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        data = response.json()
+
+        # Normalize to Photon GeoJSON FeatureCollection format
+        address = data.get("address", {})
+        properties = {
+            "name": data.get("name") or address.get("city") or address.get("town") or address.get("village", ""),
+            "city": address.get("city") or address.get("town") or address.get("village", ""),
+            "state": address.get("state", ""),
+            "county": address.get("county", ""),
+            "country": address.get("country", ""),
+            "country_code": address.get("country_code", "").upper(),
+            "postcode": address.get("postcode", ""),
+            "osm_id": data.get("osm_id"),
+            "osm_type": data.get("osm_type"),
+            "type": data.get("type", ""),
+        }
+        feature = {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [longitude, latitude],
+            },
+            "properties": properties,
+        }
+        return {"type": "FeatureCollection", "features": [feature]}
+
     async def reverse_geocode(
         self,
         latitude: float,
@@ -157,6 +230,7 @@ class PhotonGeocodingService:
     ) -> Dict[str, Any]:
         """
         Get location name and address from coordinates (reverse geocoding).
+        Tries Photon first; falls back to Nominatim on failure.
         
         Args:
             latitude: Location latitude
@@ -164,23 +238,17 @@ class PhotonGeocodingService:
             limit: Maximum number of results
         
         Returns:
-            Location information
+            Location information (Photon-compatible GeoJSON FeatureCollection)
         """
-        params = {
-            "lat": latitude,
-            "lon": longitude,
-            "limit": min(limit, 10)
-        }
-        
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(headers=self.HEADERS) as client:
             try:
-                response = await client.get(
-                    f"{self.BASE_URL}/reverse",
-                    params=params,
-                    timeout=self.timeout
-                )
-                response.raise_for_status()
-                return response.json()
+                return await self._reverse_geocode_photon(client, latitude, longitude, limit)
             except httpx.HTTPError as e:
-                logger.error(f"Error reverse geocoding: {str(e)}")
-                raise Exception(f"Failed to reverse geocode: {str(e)}")
+                logger.warning(
+                    f"Photon reverse geocoding failed ({e}), falling back to Nominatim"
+                )
+                try:
+                    return await self._reverse_geocode_nominatim(client, latitude, longitude)
+                except httpx.HTTPError as fallback_err:
+                    logger.error(f"Nominatim fallback also failed: {fallback_err}")
+                    raise Exception(f"Failed to reverse geocode: {str(fallback_err)}")

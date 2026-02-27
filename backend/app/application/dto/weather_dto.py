@@ -39,6 +39,7 @@ class CurrentWeatherDTO(BaseModel):
     time: str
     temperature_2m: float
     relative_humidity_2m: int
+    apparent_temperature: Optional[float] = None
     weather_code: int
     wind_speed_10m: float
     precipitation: float
@@ -76,6 +77,35 @@ class LocationSearchResponseDTO(BaseModel):
     results: List[LocationSearchDTO]
     count: int
     
+    class Config:
+        from_attributes = True
+
+
+class WeatherAnalysisDTO(BaseModel):
+    """AI-generated weather analysis for agricultural advice."""
+    summary: str
+    insights: List[str] = []
+    recommendations: List[str] = []
+    risk_level: str = "unknown"   # low | medium | high | unknown
+    risk_reason: str = ""
+
+    class Config:
+        from_attributes = True
+
+
+class WeatherAnalysisRequestDTO(BaseModel):
+    """Request payload for weather analysis."""
+    location: str
+    temperature: float
+    apparent_temperature: float
+    humidity: int
+    weather_code: int
+    wind_speed: float
+    precipitation: float
+    temp_max: float
+    temp_min: float
+    crop_type: Optional[str] = "Không xác định"
+
     class Config:
         from_attributes = True
 

@@ -64,4 +64,41 @@ class AiService {
           e.response?.data?['detail'] ?? 'Không thể tạo phân tích AI');
     }
   }
+
+  /// Analyse weather data and return agricultural advice from AI.
+  Future<Map<String, dynamic>> analyzeWeather({
+    required String location,
+    required double temperature,
+    required double apparentTemperature,
+    required int humidity,
+    required int weatherCode,
+    required double windSpeed,
+    required double precipitation,
+    required double tempMax,
+    required double tempMin,
+    String cropType = 'Không xác định',
+  }) async {
+    try {
+      final response = await _apiService.client.post(
+        '/weather/analysis',
+        data: {
+          'location': location,
+          'temperature': temperature,
+          'apparent_temperature': apparentTemperature,
+          'humidity': humidity,
+          'weather_code': weatherCode,
+          'wind_speed': windSpeed,
+          'precipitation': precipitation,
+          'temp_max': tempMax,
+          'temp_min': tempMin,
+          'crop_type': cropType,
+        },
+        options: await _authOptions(),
+      );
+      return Map<String, dynamic>.from(response.data);
+    } on DioException catch (e) {
+      throw Exception(
+          e.response?.data?['detail'] ?? 'Không thể tạo phân tích AI');
+    }
+  }
 }
