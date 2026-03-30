@@ -6,21 +6,23 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
 
 import '../models/chat_message.dart';
+import '../l10n/app_localizations.dart';
 import '../viewmodels/ai_chat_viewmodel.dart';
 
 class AiChatScreen extends StatelessWidget {
   const AiChatScreen({super.key});
 
-  static const _quickQuestions = [
-    '🌾 Cách phòng trừ sâu bệnh lúa?',
-    '💧 Lịch tưới tiêu như thế nào?',
-    '🧪 Cách cải tạo đất chua?',
-    '🌿 Thời điểm bón phân NPK?',
-    '🍃 Nhận biết bệnh đạo ôn?',
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final quickQuestions = [
+      '🌾 ${l10n.askCrops1}',
+      '💧 ${l10n.askCrops2}',
+      '🧪 ${l10n.askCrops3}',
+      '🌿 ${l10n.askCrops4}',
+      '🍃 ${l10n.askCrops5}',
+    ];
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F8F6),
       appBar: AppBar(
@@ -37,14 +39,14 @@ class AiChatScreen extends StatelessWidget {
                   color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('AgriBot',
+                const Text('AgriBot',
                     style:
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                Text('Trợ lý AI nông nghiệp',
-                    style: TextStyle(fontSize: 11, color: Colors.grey)),
+                Text(l10n.aiAssistantTitle,
+                    style: const TextStyle(fontSize: 11, color: Colors.grey)),
               ],
             ),
           ],
@@ -56,25 +58,25 @@ class AiChatScreen extends StatelessWidget {
           Consumer<AiChatViewModel>(
             builder: (_, vm, __) => IconButton(
               icon: const Icon(Icons.refresh_outlined),
-              tooltip: 'Cuộc trò chuyện mới',
+              tooltip: l10n.newChat,
               onPressed: () {
                 showDialog(
                   context: context,
                   builder: (_) => AlertDialog(
-                    title: const Text('Cuộc trò chuyện mới'),
+                    title: Text(l10n.newChat),
                     content:
-                        const Text('Xoá lịch sử trò chuyện hiện tại?'),
+                        Text(l10n.clearChatHistory),
                     actions: [
                       TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('Huỷ')),
+                          child: Text(l10n.cancel)),
                       TextButton(
                         onPressed: () {
                           vm.clearChat();
                           Navigator.pop(context);
                         },
-                        child: const Text('Xoá',
-                            style: TextStyle(color: Colors.red)),
+                        child: Text(l10n.delete,
+                            style: const TextStyle(color: Colors.red)),
                       ),
                     ],
                   ),
@@ -109,8 +111,8 @@ class AiChatScreen extends StatelessWidget {
             builder: (_, vm, __) {
               if (vm.messages.length > 1) return const SizedBox.shrink();
               return _QuickQuestions(
-                questions: _quickQuestions,
-                onTap: vm.sendQuickQuestion,
+                questions: quickQuestions,
+                onTap: (q) => vm.sendQuickQuestion(q, Localizations.localeOf(context).languageCode),
               );
             },
           ),
@@ -195,7 +197,7 @@ class _MessageBubble extends StatelessWidget {
                     const TextStyle(color: Colors.white, fontSize: 14.5),
               )
             : MarkdownBody(
-                data: message.content,
+                data: message.content == 'WELCOME_MSG' ? AppLocalizations.of(context)!.aiWelcome : message.content,
                 styleSheet: MarkdownStyleSheet(
                   p: const TextStyle(fontSize: 14.5, color: Color(0xFF1A1A1A)),
                   strong: const TextStyle(
@@ -267,6 +269,7 @@ class _QuickQuestions extends StatelessWidget {
 class _InputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Consumer<AiChatViewModel>(
       builder: (context, vm, _) {
         return Container(
@@ -289,7 +292,7 @@ class _InputBar extends StatelessWidget {
                     minLines: 1,
                     textInputAction: TextInputAction.newline,
                     decoration: InputDecoration(
-                      hintText: 'Hỏi về cây trồng, bệnh hại...',
+                      hintText: l10n.askAboutCrops,
                       hintStyle: TextStyle(
                           color: Colors.grey.shade400, fontSize: 14),
                       filled: true,
@@ -312,7 +315,7 @@ class _InputBar extends StatelessWidget {
                             color: Color(0xFF00C853), width: 1.5),
                       ),
                     ),
-                    onSubmitted: (_) => vm.sendMessage(),
+                    onSubmitted: (_) => vm.sendMessage(Localizations.localeOf(context).languageCode),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -325,7 +328,7 @@ class _InputBar extends StatelessWidget {
                     backgroundColor: vm.isLoading
                         ? Colors.grey.shade300
                         : const Color(0xFF00C853),
-                    onPressed: vm.isLoading ? null : vm.sendMessage,
+                    onPressed: vm.isLoading ? null : () => vm.sendMessage(Localizations.localeOf(context).languageCode),
                     child: vm.isLoading
                         ? const SizedBox(
                             width: 20,

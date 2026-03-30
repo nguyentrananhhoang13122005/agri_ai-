@@ -237,7 +237,7 @@ class DashboardViewModel extends ChangeNotifier {
   WeatherData _mapToWeatherData(Map<String, dynamic> data) {
     final current = data['current'];
     final weatherCode = current['weather_code'] as int;
-    final weatherInfo = _weatherService.getWeatherInfo(weatherCode);
+    final weatherInfo = _weatherService.getWeatherInfo(weatherCode, 'vi');
 
     return WeatherData(
       condition: weatherInfo['desc'] ?? 'Không xác định',

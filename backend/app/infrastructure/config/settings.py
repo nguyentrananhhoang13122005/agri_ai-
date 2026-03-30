@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # Google Gemini AI
     GEMINI_API_KEY: str = ""
 
+    # OpenAI
+    OPENAI_API_KEY: str = ""
+
     # Sentinel
     COPERNICUS_USERNAME: str = ""
     COPERNICUS_PASSWORD: str = ""

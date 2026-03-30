@@ -26,3 +26,4 @@ pillow
 apscheduler==3.10.4
 google-auth==2.29.0
 google-genai>=1.0.0
+openai==1.58.1

@@ -8,6 +8,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/satellite_monitoring_viewmodel.dart';
+import '../l10n/app_localizations.dart';
+import '../utils/mock_translation.dart';
 
 class SatelliteMonitoringScreen extends StatefulWidget {
   final String? initialFieldId;
@@ -25,6 +27,10 @@ class _SatelliteMonitoringScreenState
       DraggableScrollableController();
   VoidCallback? _fieldListener;
   SatelliteMonitoringViewModel? _satelliteVM;
+
+  // Getters for localization to avoid passing to every helper
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+  String get localeCode => Localizations.localeOf(context).languageCode;
 
   @override
   void initState() {
@@ -205,7 +211,7 @@ class _SatelliteMonitoringScreenState
                     ],
                   ),
                   child: Text(
-                    viewModel.selectedField?.name ?? 'Chọn vùng trồng',
+                    viewModel.selectedField?.name.tr(localeCode) ?? l10n.pickField,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -356,7 +362,7 @@ class _SatelliteMonitoringScreenState
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          field.name,
+                          field.name.tr(localeCode),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -405,7 +411,7 @@ class _SatelliteMonitoringScreenState
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              isNdviMode ? 'NDVI' : 'Độ ẩm',
+              isNdviMode ? 'NDVI' : l10n.soilMoisture,
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey[600],
@@ -439,7 +445,7 @@ class _SatelliteMonitoringScreenState
             ),
             const SizedBox(height: 4),
             Text(
-              isNdviMode ? field.ndviStatus : field.soilMoistureStatus,
+              (isNdviMode ? field.ndviStatus : field.soilMoistureStatus).tr(localeCode),
               style: TextStyle(
                 fontSize: 11,
                 color: color,
@@ -575,11 +581,11 @@ class _SatelliteMonitoringScreenState
 
   Widget _buildQuickStats(SatelliteMonitoringViewModel viewModel) {
     if (viewModel.selectedField == null) {
-      return const Padding(
-        padding: EdgeInsets.all(20),
+      return Padding(
+        padding: const EdgeInsets.all(20),
         child: Text(
-          'Chọn một vùng trồng để xem chi tiết',
-          style: TextStyle(color: Colors.grey),
+          l10n.selectFieldHint,
+          style: const TextStyle(color: Colors.grey),
         ),
       );
     }
@@ -601,7 +607,7 @@ class _SatelliteMonitoringScreenState
           Expanded(
             child: _buildStatItem(
               icon: Icons.water_drop,
-              label: 'Độ ẩm',
+              label: l10n.soilMoisture,
               value: '${field.soilMoisture.toStringAsFixed(0)}%',
               color: viewModel.getMoistureColor(field.soilMoisture),
             ),
@@ -610,7 +616,7 @@ class _SatelliteMonitoringScreenState
           Expanded(
             child: _buildStatItem(
               icon: Icons.square_foot,
-              label: 'Diện tích',
+              label: l10n.totalArea,
               value: '${field.area.toStringAsFixed(1)} ha',
               color: const Color(0xFF0BDA50),
             ),
@@ -660,10 +666,10 @@ class _SatelliteMonitoringScreenState
           color: Colors.grey[50],
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Center(
+        child: Center(
           child: Text(
-            'Chưa có dữ liệu lịch sử NDVI',
-            style: TextStyle(color: Colors.grey),
+            l10n.noNdviHistory,
+            style: const TextStyle(color: Colors.grey),
           ),
         ),
       );
@@ -675,8 +681,8 @@ class _SatelliteMonitoringScreenState
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Biểu đồ NDVI',
+            Text(
+              l10n.ndviChart,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -690,7 +696,7 @@ class _SatelliteMonitoringScreenState
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                '${history.length} điểm dữ liệu',
+                l10n.dataPoints(history.length),
                 style: const TextStyle(
                   fontSize: 11,
                   color: Color(0xFF0BDA50),
@@ -805,9 +811,9 @@ class _SatelliteMonitoringScreenState
           color: Colors.grey[50],
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Text(
-          'Chưa có dữ liệu đất cho khu vực này',
-          style: TextStyle(color: Colors.grey),
+        child: Text(
+          l10n.noSoilData,
+          style: const TextStyle(color: Colors.grey),
         ),
       );
     }
@@ -843,13 +849,13 @@ class _SatelliteMonitoringScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
-            Icon(Icons.terrain, color: Color(0xFF0BDA50), size: 20),
-            SizedBox(width: 8),
+            const Icon(Icons.terrain, color: Color(0xFF0BDA50), size: 20),
+            const SizedBox(width: 8),
             Text(
-              'Dữ liệu đất (gần nhất)',
-              style: TextStyle(
+              l10n.soilDataTitle,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF111813),
@@ -867,9 +873,9 @@ class _SatelliteMonitoringScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              infoRow('Tỉnh/TP', soil.provinceName),
+              infoRow(l10n.provinceCity, soil.provinceName.tr(localeCode)),
               if (distanceKm != null)
-                infoRow('Khoảng cách',
+                infoRow(l10n.distance,
                     '${distanceKm.toStringAsFixed(1)} km'),
               infoRow('pH', soil.pH != null ? soil.pH!.toStringAsFixed(1) : '-'),
               infoRow(
@@ -880,14 +886,14 @@ class _SatelliteMonitoringScreenState
                   soil.potassium != null ? soil.potassium!.toStringAsFixed(2) : '-'),
               infoRow('% hữu cơ',
                   soil.organicMatter != null ? soil.organicMatter!.toStringAsFixed(1) : '-'),
-              infoRow('Độ ẩm (%)',
+              infoRow(l10n.soilMoisturePercent,
                   soil.moisture != null ? soil.moisture!.toStringAsFixed(1) : '-'),
-              infoRow('Loại đất', soil.soilType ?? '-'),
+              infoRow(l10n.soilType, soil.soilType?.tr(localeCode) ?? '-'),
               if (soil.recommendedCrops != null && soil.recommendedCrops!.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                const Text(
-                  'Cây trồng khuyến nghị',
-                  style: TextStyle(
+                Text(
+                  l10n.recommendedCrops,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF111813),
@@ -901,7 +907,7 @@ class _SatelliteMonitoringScreenState
                       .take(4)
                       .map((c) => Chip(
                             backgroundColor: const Color(0xFFE8F8EE),
-                            label: Text(c.toString(),
+                            label: Text(c.toString().tr(localeCode),
                                 style: const TextStyle(
                                     color: Color(0xFF0BDA50), fontSize: 12)),
                           ))
@@ -922,9 +928,9 @@ class _SatelliteMonitoringScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Thông tin vùng trồng',
-          style: TextStyle(
+        Text(
+          l10n.fieldInfo,
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Color(0xFF111813),
@@ -939,12 +945,12 @@ class _SatelliteMonitoringScreenState
           ),
           child: Column(
             children: [
-              _buildDetailRow('Tên', field.name),
-              _buildDetailRow('Loại cây trồng', field.cropType),
+              _buildDetailRow(l10n.fieldName, field.name.tr(localeCode)),
+              _buildDetailRow(l10n.cropType, field.cropType.tr(localeCode)),
               _buildDetailRow(
-                  'Diện tích', '${field.area.toStringAsFixed(2)} ha'),
-              _buildDetailRow('Trạng thái NDVI', field.ndviStatus),
-              _buildDetailRow('Trạng thái độ ẩm', field.soilMoistureStatus),
+                  l10n.totalArea, '${field.area.toStringAsFixed(2)} ha'),
+              _buildDetailRow(l10n.ndviStatus, field.ndviStatus.tr(localeCode)),
+              _buildDetailRow(l10n.moistureStatus, field.soilMoistureStatus.tr(localeCode)),
             ],
           ),
         ),
@@ -987,9 +993,9 @@ class _SatelliteMonitoringScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Lớp bản đồ',
-          style: TextStyle(
+        Text(
+          l10n.mapLayers,
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Color(0xFF111813),
@@ -999,11 +1005,11 @@ class _SatelliteMonitoringScreenState
         Row(
           children: [
             _buildLayerOption(
-                viewModel, 'Satellite', 'Vệ tinh', Icons.satellite_alt),
+                viewModel, 'Satellite', l10n.layerSatellite, Icons.satellite_alt),
             const SizedBox(width: 12),
-            _buildLayerOption(viewModel, 'Street', 'Đường phố', Icons.map),
+            _buildLayerOption(viewModel, 'Street', l10n.layerStreet, Icons.map),
             const SizedBox(width: 12),
-            _buildLayerOption(viewModel, 'Terrain', 'Địa hình', Icons.terrain),
+            _buildLayerOption(viewModel, 'Terrain', l10n.layerTerrain, Icons.terrain),
           ],
         ),
       ],

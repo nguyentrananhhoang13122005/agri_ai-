@@ -19,12 +19,13 @@ class AiService {
 
   /// Send a chat message to the AI assistant.
   /// Optionally include [context] with farm data for personalised advice.
-  Future<String> chat(String message, {Map<String, dynamic>? context}) async {
+  Future<String> chat(String message, String languageCode, {Map<String, dynamic>? context}) async {
     try {
       final response = await _apiService.client.post(
         '/ai/chat',
         data: {
           'message': message,
+          'language': languageCode,
           if (context != null) 'context': context,
         },
         options: await _authOptions(),
@@ -37,7 +38,8 @@ class AiService {
   }
 
   /// Generate farm insights from current farm data.
-  Future<Map<String, dynamic>> generateInsights({
+  Future<Map<String, dynamic>> generateInsights(
+    String languageCode, {
     Map<String, dynamic>? weather,
     Map<String, dynamic>? soil,
     String? disease,
@@ -49,6 +51,7 @@ class AiService {
       final response = await _apiService.client.post(
         '/ai/insights',
         data: {
+          'language': languageCode,
           if (weather != null) 'weather': weather,
           if (soil != null) 'soil': soil,
           if (disease != null) 'disease': disease,
@@ -66,7 +69,8 @@ class AiService {
   }
 
   /// Analyse weather data and return agricultural advice from AI.
-  Future<Map<String, dynamic>> analyzeWeather({
+  Future<Map<String, dynamic>> analyzeWeather(
+    String languageCode, {
     required String location,
     required double temperature,
     required double apparentTemperature,
@@ -82,6 +86,7 @@ class AiService {
       final response = await _apiService.client.post(
         '/weather/analysis',
         data: {
+          'language': languageCode,
           'location': location,
           'temperature': temperature,
           'apparent_temperature': apparentTemperature,

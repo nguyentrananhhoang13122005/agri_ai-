@@ -2,7 +2,10 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
+import '../config/language_provider.dart';
+import '../l10n/app_localizations.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -11,13 +14,15 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final authService = AuthService();
     final currentUser = authService.currentUser;
+    final langProvider = context.watch<LanguageProvider>();
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text(
-          'Cài đặt',
-          style: TextStyle(
+        title: Text(
+          l10n.settings,
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
@@ -111,27 +116,67 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _buildSettingItem(
                   icon: Icons.person_outline,
-                  title: 'Thông tin cá nhân',
+                  title: l10n.personalInfo,
                   onTap: () {},
                 ),
                 _buildDivider(),
                 _buildSettingItem(
                   icon: Icons.notifications_outlined,
-                  title: 'Thông báo',
+                  title: l10n.notifications,
                   onTap: () {},
                 ),
                 _buildDivider(),
                 _buildSettingItem(
                   icon: Icons.lock_outline,
-                  title: 'Đổi mật khẩu',
+                  title: l10n.changePassword,
                   onTap: () {},
                 ),
                 _buildDivider(),
                 _buildSettingItem(
                   icon: Icons.language_outlined,
-                  title: 'Ngôn ngữ',
-                  subtitle: 'Tiếng Việt',
-                  onTap: () {},
+                  title: l10n.language,
+                  subtitle: langProvider.locale.languageCode == 'vi' ? l10n.vietnamese : l10n.english,
+                  onTap: () {
+                    showModalBottomSheet(
+                      context: context,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                      ),
+                      builder: (BuildContext ctx) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.language,
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 16),
+                              ListTile(
+                                leading: const Icon(Icons.language),
+                                title: Text(l10n.vietnamese),
+                                trailing: langProvider.locale.languageCode == 'vi' ? const Icon(Icons.check, color: Colors.green) : null,
+                                onTap: () {
+                                  langProvider.setLocale(const Locale('vi'));
+                                  Navigator.pop(ctx);
+                                },
+                              ),
+                              ListTile(
+                                leading: const Icon(Icons.language),
+                                title: Text(l10n.english),
+                                trailing: langProvider.locale.languageCode == 'en' ? const Icon(Icons.check, color: Colors.green) : null,
+                                onTap: () {
+                                  langProvider.setLocale(const Locale('en'));
+                                  Navigator.pop(ctx);
+                                },
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
               ],
             ),
@@ -154,7 +199,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: _buildSettingItem(
               icon: Icons.logout,
-              title: 'Đăng xuất',
+              title: l10n.logout,
               iconColor: Colors.red,
               textColor: Colors.red,
               onTap: () async {
@@ -162,19 +207,19 @@ class ProfileScreen extends StatelessWidget {
                 final shouldLogout = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Đăng xuất'),
-                    content: const Text('Bạn có chắc chắn muốn đăng xuất?'),
+                    title: Text(l10n.logout),
+                    content: Text(l10n.logoutConfirmMsg),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Hủy'),
+                        child: Text(l10n.cancel),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.red,
                         ),
-                        child: const Text('Đăng xuất'),
+                        child: Text(l10n.logout),
                       ),
                     ],
                   ),
@@ -199,7 +244,7 @@ class ProfileScreen extends StatelessWidget {
           // App Version
           Center(
             child: Text(
-              'Phiên bản 1.0.0',
+              '${l10n.version} 1.0.0',
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey[500],

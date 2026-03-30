@@ -39,7 +39,7 @@ _INSIGHT_PROMPT_TEMPLATE = """Bạn là chuyên gia nông nghiệp AI. Hãy phâ
 Dữ liệu nông trại:
 {context}
 
-Yêu cầu định dạng JSON:
+Yêu cầu định dạng JSON ({language}):
 {{
   "insights": ["nhận xét 1", "nhận xét 2", ...],
   "recommendations": ["khuyến nghị 1", "khuyến nghị 2", ...],
@@ -47,7 +47,7 @@ Yêu cầu định dạng JSON:
   "risk_reason": "lý do ngắn gọn"
 }}
 
-Chỉ trả về JSON, không có văn bản thêm."""
+CHÚ Ý: Tất cả nội dung văn bản bên trong JSON (insights, recommendations, risk_reason) PHẢI ĐƯỢC DỊCH SANG NGÔN NGỮ: {language}. Chỉ trả về JSON, không có văn bản thêm."""
 
 _WEATHER_ANALYSIS_PROMPT = """Bạn là chuyên gia nông nghiệp AI. Phân tích dữ liệu thời tiết và đưa ra tư vấn nông vụ thực tế.
 
@@ -67,10 +67,12 @@ Trả về JSON theo định dạng sau (không có văn bản ngoài JSON):
   "recommendations": ["hành động cụ thể 1", "hành động cụ thể 2", "hành động cụ thể 3"],
   "risk_level": "low|medium|high",
   "risk_reason": "Lý do mức rủi ro (ngắn)"
-}}"""
+}}
 
-_MODEL = "gemini-2.5-flash-preview-04-17"
-_FALLBACK_MODEL = "gemini-2.0-flash"
+CHÚ Ý: Tất cả nội dung văn bản bên trong JSON PHẢI ĐƯỢC VIẾT BẰNG NGÔN NGỮ: {language}."""
+
+_MODEL = "gemini-2.0-flash"
+_FALLBACK_MODEL = "gemini-1.5-flash"
 
 
 class GeminiService:
@@ -96,7 +98,7 @@ class GeminiService:
             self._client = genai.Client(api_key=settings.GEMINI_API_KEY)
         return self._client
 
-    async def chat(self, message: str, context: Optional[dict] = None) -> str:
+    async def chat(self, message: str, context: Optional[dict] = None, language: str = "vi") -> str:
         """Send a message and get a response from the agricultural AI assistant."""
         client = self._get_client()
         prompt = message
@@ -107,8 +109,11 @@ class GeminiService:
                 f"[Câu hỏi của nông dân]\n{message}"
             )
 
+        lang_instruction = "English" if language == "en" else "Tiếng Việt"
+        system_prompt = _SYSTEM_PROMPT + f"\n\nBẠN BẮT BUỘC PHẢI TRẢ LỜI NGƯỜI DÙNG BẰNG NGÔN NGỮ: {lang_instruction} ({language})"
+
         config = types.GenerateContentConfig(
-            system_instruction=_SYSTEM_PROMPT,
+            system_instruction=system_prompt,
             temperature=0.7,
             max_output_tokens=1024,
         )
@@ -128,11 +133,12 @@ class GeminiService:
                 if model == _FALLBACK_MODEL:
                     raise ValueError(f"Lỗi khi gọi AI: {str(e)}")
 
-    async def generate_insights(self, farm_data: dict) -> dict:
+    async def generate_insights(self, farm_data: dict, language: str = "vi") -> dict:
         """Analyze farm data and generate structured insights."""
         client = self._get_client()
         context_str = _build_context_string(farm_data)
-        prompt = _INSIGHT_PROMPT_TEMPLATE.format(context=context_str)
+        lang_str = "English" if language == "en" else "Tiếng Việt"
+        prompt = _INSIGHT_PROMPT_TEMPLATE.format(context=context_str, language=lang_str)
         config = types.GenerateContentConfig(
             temperature=0.3,
             max_output_tokens=2048,
@@ -194,9 +200,11 @@ class GeminiService:
         temp_max: float,
         temp_min: float,
         crop_type: str = "Không xác định",
+        language: str = "vi",
     ) -> dict:
         """Analyse weather data and return structured agricultural advice."""
         client = self._get_client()
+        lang_str = "English" if language == "en" else "Tiếng Việt"
         prompt = _WEATHER_ANALYSIS_PROMPT.format(
             location=location,
             temperature=temperature,
@@ -208,6 +216,7 @@ class GeminiService:
             temp_max=temp_max,
             temp_min=temp_min,
             crop_type=crop_type,
+            language=lang_str,
         )
         config = types.GenerateContentConfig(
             temperature=0.4,

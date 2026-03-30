@@ -22,6 +22,7 @@ class WeatherViewModel extends ChangeNotifier {
   LatLng _currentLocation = const LatLng(21.5944, 105.8412);
   String _forecastTab = 'hourly';
   String? _errorMessage;
+  String _languageCode = 'vi';
 
   // Farm state
   List<FarmAreaResponseDTO> _farms = [];
@@ -94,7 +95,8 @@ class WeatherViewModel extends ChangeNotifier {
   }
 
   // Initialize weather data
-  Future<void> initWeather() async {
+  Future<void> initWeather(String languageCode) async {
+    _languageCode = languageCode;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -159,6 +161,13 @@ class WeatherViewModel extends ChangeNotifier {
     }
   }
 
+  void updateLanguage(String languageCode) {
+    if (_languageCode != languageCode) {
+      _languageCode = languageCode;
+      _fetchAiAnalysis();
+    }
+  }
+
   Future<void> _fetchAiAnalysis() async {
     if (_weatherData == null) return;
     _isLoadingAnalysis = true;
@@ -182,6 +191,7 @@ class WeatherViewModel extends ChangeNotifier {
           : currentTemp;
 
       _aiAnalysis = await _aiService.analyzeWeather(
+        _languageCode,
         location: _locationName,
         temperature: (current['temperature_2m'] as num).toDouble(),
         apparentTemperature:
@@ -240,7 +250,7 @@ class WeatherViewModel extends ChangeNotifier {
   }
 
   // Helper to get weather info
-  Map<String, dynamic> getWeatherInfo(int code) {
-    return _weatherService.getWeatherInfo(code);
+  Map<String, dynamic> getWeatherInfo(int code, String localeCode) {
+    return _weatherService.getWeatherInfo(code, localeCode);
   }
 }

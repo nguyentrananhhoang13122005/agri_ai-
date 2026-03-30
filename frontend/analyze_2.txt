@@ -1,0 +1,21 @@
+Analyzing frontend...                                           
+
+   info - Sort directive sections alphabetically - lib\main.dart:26:1 - directives_ordering
+   info - Place 'package:' imports before relative imports - lib\main.dart:28:1 - directives_ordering
+warning - Unused import: 'package:flutter_localizations/flutter_localizations.dart' - lib\main.dart:28:8 - unused_import
+   info - Sort directive sections alphabetically - lib\screens\ai_chat_screen.dart:9:1 - directives_ordering
+   info - Unnecessary use of string interpolation - lib\screens\dashboard_screen.dart:138:17 - unnecessary_string_interpolations
+   info - Sort directive sections alphabetically - lib\screens\farm_map_screen.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically - lib\screens\main_layout.dart:14:1 - directives_ordering
+   info - Sort directive sections alphabetically - lib\screens\market_screen.dart:9:1 - directives_ordering
+   info - Sort directive sections alphabetically - lib\screens\profile_screen.dart:7:1 - directives_ordering
+   info - Place 'package:' imports before relative imports - lib\screens\weather_screen.dart:8:1 - directives_ordering
+   info - Place 'package:' imports before relative imports - lib\screens\weather_screen.dart:9:1 - directives_ordering
+   info - Use 'const' with the constructor to improve performance - lib\screens\weather_screen.dart:739:25 - prefer_const_constructors
+  error - Undefined name '_error' - lib\viewmodels\ai_chat_viewmodel.dart:83:5 - undefined_identifier
+   info - Sort directive sections alphabetically - lib\views\commodity_price_detail_view.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically - lib\views\commodity_prices_list_view_new.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically - lib\views\dashboard_view.dart:9:1 - directives_ordering
+   info - Sort directive sections alphabetically - lib\views\tabs\pest_forecast_tab.dart:11:1 - directives_ordering
+
+17 issues found. (ran in 3.8s)

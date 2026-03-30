@@ -1,0 +1,328 @@
+{
+  "@@locale": "en",
+
+  "home": "Home",
+  "map": "Map",
+  "diagnosis": "Diagnosis",
+  "market": "Market",
+  "profile": "Profile",
+  "agribot": "AgriBot",
+
+  "settings": "Settings",
+  "farmMapTitle": "Farm Map",
+  "drawField": "Draw Field",
+  "manageFields": "Manage Fields",
+  "select4Points": "Select 4 points on map",
+  "pointsSelected": "{count}/4 points selected",
+  "@pointsSelected": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "drawingMode": "Drawing Mode",
+  "touchRemainingPoints": "Touch {count} remaining points",
+  "@touchRemainingPoints": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "healthyFields": "{count} healthy",
+  "@healthyFields": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "edit": "Edit",
+  "delete": "Delete",
+  "fieldInfoTitle": "Field Information",
+  "fieldDrawn": "Field drawn successfully",
+  "estimatedArea": "Estimated area: {area} ha",
+  "@estimatedArea": {
+    "placeholders": {
+      "area": {}
+    }
+  },
+  "fieldNameLabel": "Field Name *",
+  "fieldNameHint": "EX: Rice Field A1",
+  "navStats": "Stats",
+  "navCalendar": "Calendar",
+  "navPrices": "Prices",
+  "priceDetailTitle": "Price Details",
+  "dataNotFound": "Data not found",
+  "goBack": "Go back",
+  "highestPrice": "Highest Price",
+  "lowestPrice": "Lowest Price",
+  "recentPriceHistory": "Recent Price History",
+  "dateLabel": "Date",
+  "priceLabel": "Price",
+  "noChartData": "No chart data available",
+  "personalInfo": "Personal Info",
+  "notifications": "Notifications",
+  "changePassword": "Change Password",
+  "language": "Language",
+  "vietnamese": "Vietnamese",
+  "english": "English",
+  "logout": "Logout",
+  "logoutConfirmMsg": "Are you sure you want to logout?",
+  "cancel": "Cancel",
+  "version": "Version",
+
+  "hello": "Hello,",
+  "defaultUser": "User",
+  "dashboard": "Dashboard",
+  "yourFarm": "Your Farm",
+  "weather": "Weather",
+  "pestAlerts": "Pest Alerts",
+  "cropPlan": "Crop Plan",
+  "tasksToday": "Tasks to do today:",
+  "cropHealth": "Crop Health",
+  "average": "Average",
+  "highest": "Highest",
+  "lowest": "Lowest",
+  "agriPrices": "Agricultural Prices",
+
+  "weatherForecast": "Weather Forecast",
+  "weatherDesc": "Detailed and accurate agricultural weather information",
+  "searchLocationHint": "Search for a location...",
+  "feelsLike": "Feels like",
+  "humidityLabel": "Humidity",
+  "wind": "Wind",
+  "chanceOfRain": "Chance of rain",
+  "detailedForecast": "Detailed Forecast",
+  "hourlyBtn": "Hourly",
+  "dailyBtn": "Daily",
+  "today": "Today",
+  "aiWeatherAnalysis": "AI Agricultural Analysis",
+  "riskLabel": "Risk: ",
+  "aiAnalyzing": "AI is analyzing weather...",
+
+  "noFieldCreated": "No fields created yet",
+  "createFieldHint": "Please create a field in the \"Map\" tab to see pest risk forecasts",
+  "viewHistory": "View history:",
+  "years": "{count} years",
+  "@years": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cannotLoadData": "Cannot load data",
+  "unknownError": "An unknown error occurred",
+  "retry": "Retry",
+  "activityWarning": "Activity Warnings",
+  "historyTitle": "Appearance History ({years} years)",
+  "@historyTitle": {
+    "placeholders": {
+      "years": {}
+    }
+  },
+  "highRiskWarning": "High Risk Warning",
+  "highRiskMessage": "Historical data shows a high risk of pest outbreaks in this area.",
+  "mediumRisk": "Medium Risk",
+  "mediumRiskMessage": "Some pests have appeared in recent years.",
+  "lowRisk": "Low Risk",
+  "lowRiskMessage": "No significant pest history detected over the past {years} years.",
+  "@lowRiskMessage": {
+    "placeholders": {
+      "years": {}
+    }
+  },
+  "noWarnings": "No warnings available",
+  "noHistoryData": "No historical data available",
+  "detectedPests": "Detected Pest Types",
+  "occurrences": "{count} times",
+  "@occurrences": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "totalOccurrences": "Total detections:",
+  "yearlyChart": "Yearly Chart",
+  
+  "yourFields": "Your Fields",
+  "fieldsManaging": "{count} fields managing",
+  "@fieldsManaging": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+
+  "marketTitle": "Agricultural Market",
+  "errorPrefix": "Error: ",
+  "nameLabel": "Name",
+  "latestPrice": "Latest Price",
+  "change24h": "24h Change",
+
+  "catGrains": "Grains",
+  "catFruits": "Fruits",
+  "catSpices": "Spices",
+  "catRubber": "Rubber",
+  "catNuts": "Nuts",
+  "catCoffee": "Coffee",
+  "catVegetables": "Vegetables",
+  "catLegumes": "Legumes",
+  "catOilseeds": "Oilseeds",
+  "catSugar": "Sugar",
+  "catTea": "Tea",
+  "catTobacco": "Tobacco",
+  "catCotton": "Cotton",
+  "catAll": "All",
+
+  "aiAssistantTitle": "Agricultural AI Assistant",
+  "newChat": "New chat",
+  "clearChatHistory": "Clear current chat history?",
+  "askAboutCrops": "Ask about crops, diseases...",
+  "askCrops1": "How to prevent rice pests?",
+  "askCrops2": "What is the irrigation schedule?",
+  "askCrops3": "How to treat acidic soil?",
+  "askCrops4": "When to apply NPK fertilizer?",
+  "askCrops5": "How to identify rice blast disease?",
+  "aiWelcome": "👋 Hello! I am **AgriBot** – your agricultural AI assistant.\n\nI can help you with:\n  • 🌱 Corp care advice\n  • 🦠 Pest identification and prevention\n  • 🌤️ Weather-based recommendations\n  • 🧪 Soil improvement and fertilization\n\nAsk me anything!",
+
+  "analyzeNow": "Analyze now",
+  "analyzingDisease": "Analyzing disease",
+  "waitAnalyzing": "Please wait, the system is analyzing for accurate results",
+  "diseaseDetected": "Detected Disease",
+  "accuracy": "Accuracy",
+  "severity": "Severity",
+  "description": "Description",
+  "symptoms": "Symptoms",
+  "treatment": "Treatment",
+  "prevention": "Prevention",
+  "analyzeAnother": "Analyze another photo",
+
+  "insightsTitle": "📊 Insights",
+  "recommendationsTitle": "💡 Recommendations",
+
+  "totalFieldsCount": "Total fields",
+  "unitField": "fields",
+  "totalArea": "Total area",
+  "averageNDVI": "Average NDVI",
+  "rainfall": "Rainfall",
+  "soilMoisture": "Soil moisture",
+  "unknown": "Unknown",
+
+  "alerts": "Alerts",
+  "notificationsUnit": "notifications",
+  "aiAnalysisTitle": "AI Analysis",
+  "aiAnalysisSub": "AgriBot analyzes farm data",
+  "analyze": "Analyze",
+  "currentWeather": "Current Weather",
+  "fieldStatusTitle": "Field Status",
+  "seeAll": "See All",
+  "soilMoisture7Days": "Soil Moisture (7 days)",
+  "recentActivities": "Recent Activities",
+
+  "diseaseDiagnosis": "Disease Diagnosis",
+  "riskForecast": "Risk Forecast",
+  "monitorCropHealth": "Monitor Crop Health",
+  "detectDiseaseAi": "Detect diseases with Artificial Intelligence",
+  "uploadImageAnalyze": "Upload crop image for disease analysis",
+  "takeClearPhoto": "Take a clear photo of leaves, stems, or fruits for accurate results",
+  "selectPhoto": "Select Photo",
+  "takePhoto": "Take Photo",
+
+  "newChat": "New Chat",
+  "clearChatHistory": "Clear current chat history?",
+  "aiAssistant": "Agricultural AI Assistant",
+  "askAboutCrops": "Ask about crops, diseases...",
+
+  "hoursAgo": "{hours} hours ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "daysAgo": "{days} days ago",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "pickField": "Pick a field",
+  "selectFieldHint": "Select a field to view details",
+  "noNdviHistory": "No NDVI historical data available",
+  "ndviChart": "NDVI Chart",
+  "dataPoints": "{count} data points",
+  "@dataPoints": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "noSoilData": "No soil data for this area",
+  "soilDataTitle": "Soil Data (Latest)",
+  "provinceCity": "Province/City",
+  "distance": "Distance",
+  "soilMoisturePercent": "Soil Moisture (%)",
+  "soilType": "Soil Type",
+  "recommendedCrops": "Recommended Crops",
+  "fieldInfo": "Field Information",
+  "fieldName": "Name",
+  "cropType": "Crop Type",
+  "ndviStatus": "NDVI Status",
+  "moistureStatus": "Moisture Status",
+  "mapLayers": "Map Layers",
+  "layerSatellite": "Satellite",
+  "layerStreet": "Street",
+  "layerTerrain": "Terrain",
+  "save": "Save",
+  "cropRice": "Rice",
+  "cropFruit": "Fruit Trees",
+  "cropIndustrial": "Industrial Crops",
+  "cropVegetable": "Vegetables",
+  "cropOther": "Other",
+  "enterFieldName": "Please enter field name!",
+  "fieldAdded": "✅ New field added!",
+  "editField": "Edit Field",
+  "fieldUpdated": "✅ Field updated!",
+  "updateFailed": "❌ Cannot update field",
+  "confirmDelete": "Confirm Delete",
+  "deleteConfirmMsg": "Are you sure you want to delete field \"{name}\"?",
+  "@deleteConfirmMsg": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "deleteWarning": "This action cannot be undone. All related data will be deleted.",
+  "fieldDeleted": "✅ Field deleted!",
+  "deleteFailed": "❌ Cannot delete field",
+  "adminPanelTitle": "System Administration",
+  "totalUsers": "Total Users",
+  "activeUsers": "Active",
+  "inactiveUsers": "Inactive",
+  "superusers": "Admins",
+  "overview": "Overview",
+  "users": "Users",
+  "fields": "Fields",
+  "searchUserHint": "Search by email, username...",
+  "status": "Status",
+  "createdAt": "Created At",
+  "actions": "Actions",
+  "activeStatus": "Active",
+  "inactiveStatus": "Inactive",
+  "deactivate": "Deactivate",
+  "activate": "Activate",
+  "deleteUserConfirmMsg": "Are you sure you want to delete user \"{username}\"?\n\nThis action cannot be undone.",
+  "@deleteUserConfirmMsg": {
+    "placeholders": {
+      "username": {}
+    }
+  },
+  "deleteSuccess": "User deleted successfully",
+  "updateStatusSuccess": "Status updated successfully",
+  "noFieldsFound": "No fields yet",
+  "ownerLabel": "Owner: ",
+  "areaLabel": "Area: ",
+  "viewOnMap": "View on map",
+  "cropDistribution": "Crop Type Distribution",
+  "loadMore": "Load more",
+  "confirm": "Confirm",
+  "usernameLabel": "Username",
+  "fullNameLabel": "Full Name",
+  "locationNotFound": "Farm location not found",
+  "page": "Page",
+  "refresh": "Refresh",
+  "search": "Search",
+  "userNotFound": "User not found",
+  "adminRole": "Admin",
+  "updateStatusFailed": "Failed to update status"
+}

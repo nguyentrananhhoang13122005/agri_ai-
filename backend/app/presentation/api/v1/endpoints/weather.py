@@ -24,7 +24,7 @@ from app.infrastructure.external_services.weather_service import (
     OpenMeteoService,
     PhotonGeocodingService
 )
-from app.infrastructure.external_services.gemini_service import GeminiService
+from app.infrastructure.external_services.openai_service import OpenAIService
 from app.domain.entities.user import User
 from app.presentation.deps import get_current_user
 
@@ -154,13 +154,22 @@ async def get_location_details(
         )
 
 
-_WMO_DESCRIPTIONS = {
+_WMO_DESCRIPTIONS_VI = {
     0: "Trời quang", 1: "Chủ yếu là nắng", 2: "Có mây", 3: "Nhiều mây",
     45: "Sương mù", 48: "Sương mù có băng",
     51: "Mưa phùn nhẹ", 53: "Mưa phùn", 55: "Mưa phùn dày",
     61: "Mưa nhẹ", 63: "Mưa vừa", 65: "Mưa to",
     80: "Mưa rào nhẹ", 81: "Mưa rào vừa", 82: "Mưa rào mạnh",
     95: "Dông", 96: "Dông có mưa đá", 99: "Dông mạnh có mưa đá",
+}
+
+_WMO_DESCRIPTIONS_EN = {
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Depositing rime fog",
+    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+    61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+    80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
+    95: "Thunderstorm", 96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail",
 }
 
 
@@ -188,9 +197,12 @@ async def get_weather_analysis(
     - **crop_type**: Optional crop type for context
     """
     try:
-        gemini = GeminiService()
-        weather_desc = _WMO_DESCRIPTIONS.get(payload.weather_code, "Không xác định")
-        result = await gemini.analyze_weather(
+        openai = OpenAIService()
+        if payload.language == "en":
+            weather_desc = _WMO_DESCRIPTIONS_EN.get(payload.weather_code, "Unknown")
+        else:
+            weather_desc = _WMO_DESCRIPTIONS_VI.get(payload.weather_code, "Không xác định")
+        result = await openai.analyze_weather(
             location=payload.location,
             temperature=payload.temperature,
             apparent_temperature=payload.apparent_temperature,
@@ -201,6 +213,7 @@ async def get_weather_analysis(
             temp_max=payload.temp_max,
             temp_min=payload.temp_min,
             crop_type=payload.crop_type or "Không xác định",
+            language=payload.language,
         )
         return WeatherAnalysisDTO(**result)
     except ValueError as e:

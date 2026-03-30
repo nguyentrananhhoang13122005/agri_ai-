@@ -20,26 +20,14 @@ class AiChatViewModel extends ChangeNotifier {
   Map<String, dynamic>? farmContext;
 
   AiChatViewModel() {
-    _addWelcomeMessage();
-  }
-
-  void _addWelcomeMessage() {
-    _messages.add(ChatMessage.assistant(
-      '👋 Xin chào! Tôi là **AgriBot** – trợ lý AI nông nghiệp của bạn.\n\n'
-      'Tôi có thể giúp bạn:\n'
-      '- 🌱 Tư vấn chăm sóc cây trồng\n'
-      '- 🦠 Nhận biết và phòng trừ bệnh hại\n'
-      '- 🌤️ Lời khuyên dựa trên thời tiết\n'
-      '- 🧪 Cải tạo đất và bón phân\n\n'
-      'Hãy đặt câu hỏi nhé!',
-    ));
+    _messages.add(ChatMessage.assistant('WELCOME_MSG'));
   }
 
   void setFarmContext(Map<String, dynamic>? context) {
     farmContext = context;
   }
 
-  Future<void> sendMessage() async {
+  Future<void> sendMessage(String languageCode) async {
     final text = messageController.text.trim();
     if (text.isEmpty || _isLoading) return;
 
@@ -54,7 +42,7 @@ class AiChatViewModel extends ChangeNotifier {
     _scrollToBottom();
 
     try {
-      final response = await _aiService.chat(text, context: farmContext);
+      final response = await _aiService.chat(text, languageCode, context: farmContext);
 
       // Replace loading with actual response
       _messages.removeLast();
@@ -72,9 +60,9 @@ class AiChatViewModel extends ChangeNotifier {
     }
   }
 
-  void sendQuickQuestion(String question) {
+  void sendQuickQuestion(String question, String languageCode) {
     messageController.text = question;
-    sendMessage();
+    sendMessage(languageCode);
   }
 
   void _scrollToBottom() {
@@ -91,7 +79,7 @@ class AiChatViewModel extends ChangeNotifier {
 
   void clearChat() {
     _messages.clear();
-    _addWelcomeMessage();
+    _messages.add(ChatMessage.assistant('WELCOME_MSG'));
     notifyListeners();
   }
 

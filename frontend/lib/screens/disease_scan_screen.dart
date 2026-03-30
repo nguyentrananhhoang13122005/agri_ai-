@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
 import '../viewmodels/disease_scan_viewmodel.dart';
 import '../views/tabs/pest_forecast_tab.dart';
 
@@ -18,6 +19,8 @@ class DiseaseScanScreen extends StatefulWidget {
 
 class _DiseaseScanScreenState extends State<DiseaseScanScreen>
     with SingleTickerProviderStateMixin {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+
   late AnimationController _animationController;
 
   @override
@@ -42,17 +45,17 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
       child: Scaffold(
         backgroundColor: const Color(0xFFF6F8F6),
         appBar: AppBar(
-          title: const Text('Sức khỏe cây trồng'),
+          title: Text(l10n.cropHealth),
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           automaticallyImplyLeading: false,
-          bottom: const TabBar(
-            labelColor: Color(0xFF0BDA50),
+          bottom: TabBar(
+            labelColor: const Color(0xFF0BDA50),
             unselectedLabelColor: Colors.grey,
-            indicatorColor: Color(0xFF0BDA50),
+            indicatorColor: const Color(0xFF0BDA50),
             tabs: [
-              Tab(text: 'Chẩn đoán bệnh'),
-              Tab(text: 'Dự báo rủi ro'),
+              Tab(text: l10n.diseaseDiagnosis),
+              Tab(text: l10n.riskForecast),
             ],
           ),
         ),
@@ -132,9 +135,9 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
             color: Colors.white,
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Giám sát sức khỏe cây trồng',
-            style: TextStyle(
+          Text(
+            l10n.monitorCropHealth,
+            style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w900,
               color: Colors.white,
@@ -144,7 +147,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            'Phát hiện bệnh tật bằng trí tuệ nhân tạo',
+            l10n.detectDiseaseAi,
             style: TextStyle(
               fontSize: 16,
               color: Colors.white.withValues(alpha: 0.9),
@@ -178,9 +181,9 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
             color: Color(0xFF0BDA50),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Tải lên ảnh cây trồng để phân tích bệnh tật',
-            style: TextStyle(
+          Text(
+            l10n.uploadImageAnalyze,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Color(0xFF111813),
@@ -189,7 +192,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            'Chụp ảnh rõ nét lá, thân hoặc trái cây để được kết quả chính xác',
+            l10n.takeClearPhoto,
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey.shade600,
@@ -202,7 +205,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
               Expanded(
                 child: _buildActionButton(
                   icon: Icons.photo_library_outlined,
-                  label: 'Chọn ảnh',
+                  label: l10n.selectPhoto,
                   onPressed: () => viewModel.pickImage(ImageSource.gallery),
                 ),
               ),
@@ -210,7 +213,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
               Expanded(
                 child: _buildActionButton(
                   icon: Icons.camera_alt_outlined,
-                  label: 'Chụp ảnh',
+                  label: l10n.takePhoto,
                   onPressed: () => viewModel.pickImage(ImageSource.camera),
                   isPrimary: true,
                 ),
@@ -234,7 +237,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
         onTap: onPressed,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
           decoration: BoxDecoration(
             gradient: isPrimary
                 ? const LinearGradient(
@@ -256,13 +259,16 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
                 color: isPrimary ? Colors.white : const Color(0xFF0BDA50),
                 size: 20,
               ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: isPrimary ? Colors.white : const Color(0xFF0BDA50),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: isPrimary ? Colors.white : const Color(0xFF0BDA50),
+                  ),
                 ),
               ),
             ],
@@ -311,7 +317,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
                 child: OutlinedButton.icon(
                   onPressed: viewModel.clearImage,
                   icon: const Icon(Icons.close, size: 18),
-                  label: const Text('Hủy'),
+                  label: Text(l10n.cancel),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
                     side: const BorderSide(color: Colors.red),
@@ -326,7 +332,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
                   onPressed:
                       viewModel.isAnalyzing ? null : viewModel.analyzeImage,
                   icon: const Icon(Icons.analytics_outlined, size: 20),
-                  label: const Text('Phân tích ngay'),
+                  label: Text(l10n.analyzeNow),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0BDA50),
                     foregroundColor: Colors.white,
@@ -369,9 +375,9 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Đang phân tích bệnh tật',
-            style: TextStyle(
+          Text(
+            l10n.analyzingDisease,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Color(0xFF111813),
@@ -379,7 +385,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            'Chờ chút, hệ thống sẽ trả về kết quả chính xác nhất',
+            l10n.waitAnalyzing,
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey.shade600,
@@ -452,9 +458,9 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Bệnh tật phát hiện',
-                          style: TextStyle(
+                        Text(
+                          l10n.diseaseDetected,
+                          style: const TextStyle(
                             fontSize: 14,
                             color: Color(0xFF608a6e),
                           ),
@@ -478,7 +484,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
                 children: [
                   Expanded(
                     child: _buildMetricCard(
-                      'Độ chính xác',
+                      l10n.accuracy,
                       '$confidence%',
                       Icons.verified,
                       const Color(0xFF0BDA50),
@@ -487,8 +493,8 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildMetricCard(
-                      'Mức độ',
-                      result.severity ?? 'Chưa xác định',
+                      l10n.severity,
+                      result.severity ?? l10n.unknown,
                       Icons.insights,
                       severityColor,
                     ),
@@ -502,18 +508,18 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
 
         // Detailed Info
         if (result.description != null)
-          _buildInfoCard('Mô tả', result.description!, Icons.info_outline),
+          _buildInfoCard(l10n.description, result.description!, Icons.info_outline),
 
         if (result.symptoms != null && result.symptoms!.isNotEmpty)
-          _buildListCard('Triệu chứng', result.symptoms!, Icons.sick_outlined),
+          _buildListCard(l10n.symptoms, result.symptoms!, Icons.sick_outlined),
 
         if (result.treatment != null && result.treatment!.isNotEmpty)
           _buildListCard(
-              'Cách điều trị', result.treatment!, Icons.healing_outlined),
+              l10n.treatment, result.treatment!, Icons.healing_outlined),
 
         if (result.prevention != null && result.prevention!.isNotEmpty)
           _buildListCard(
-              'Cách phòng ngừa', result.prevention!, Icons.shield_outlined),
+              l10n.prevention, result.prevention!, Icons.shield_outlined),
 
         const SizedBox(height: 24),
 
@@ -521,7 +527,7 @@ class _DiseaseScanScreenState extends State<DiseaseScanScreen>
         ElevatedButton.icon(
           onPressed: viewModel.clearImage,
           icon: const Icon(Icons.refresh, size: 20),
-          label: const Text('Phân tích ảnh khác'),
+          label: Text(l10n.analyzeAnother),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF0BDA50),
             foregroundColor: Colors.white,

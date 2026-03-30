@@ -7,6 +7,7 @@ import '../models/api_models.dart';
 import '../services/auth_service.dart';
 import '../viewmodels/admin_viewmodel.dart';
 import '../widgets/farm_map_widget.dart';
+import 'package:openagri_app/l10n/app_localizations.dart';
 
 class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({super.key});
@@ -17,6 +18,7 @@ class AdminPanelScreen extends StatefulWidget {
 
 class _AdminPanelScreenState extends State<AdminPanelScreen> {
   final TextEditingController _searchController = TextEditingController();
+  late AppLocalizations l10n;
 
   @override
   void initState() {
@@ -42,6 +44,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    l10n = AppLocalizations.of(context)!;
     final width = MediaQuery.of(context).size.width;
     final isDesktop = width > 1024;
     final isTablet = width > 768;
@@ -115,9 +118,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F8F6),
       appBar: AppBar(
-        title: const Text(
-          'Quản Trị Hệ Thống',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.adminPanelTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
@@ -127,7 +130,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             onPressed: () {
               context.read<AdminViewModel>().refresh();
             },
-            tooltip: 'Làm mới',
+            tooltip: l10n.refresh,
           ),
           IconButton(
             icon: const Icon(Icons.logout),
@@ -136,12 +139,12 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               final shouldLogout = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text('Đăng xuất'),
-                  content: const Text('Bạn có chắc chắn muốn đăng xuất?'),
+                  title: Text(l10n.logout),
+                  content: Text(l10n.logoutConfirmMsg),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Hủy'),
+                      child: Text(l10n.cancel),
                     ),
                     ElevatedButton(
                       onPressed: () => Navigator.pop(context, true),
@@ -149,7 +152,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                         backgroundColor: const Color(0xFFEF4444),
                         foregroundColor: Colors.white,
                       ),
-                      child: const Text('Đăng xuất'),
+                      child: Text(l10n.logout),
                     ),
                   ],
                 ),
@@ -163,7 +166,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 }
               }
             },
-            tooltip: 'Đăng xuất',
+            tooltip: l10n.logout,
           ),
           const SizedBox(width: 8),
         ],
@@ -179,21 +182,21 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             _currentIndex = index;
           });
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Tổng quan',
+            icon: const Icon(Icons.dashboard_outlined),
+            selectedIcon: const Icon(Icons.dashboard),
+            label: l10n.overview,
           ),
           NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
-            label: 'Người Dùng',
+            icon: const Icon(Icons.people_outline),
+            selectedIcon: const Icon(Icons.people),
+            label: l10n.users,
           ),
           NavigationDestination(
-            icon: Icon(Icons.landscape_outlined),
-            selectedIcon: Icon(Icons.landscape),
-            label: 'Vùng Trồng',
+            icon: const Icon(Icons.landscape_outlined),
+            selectedIcon: const Icon(Icons.landscape),
+            label: l10n.fields,
           ),
         ],
       ),
@@ -214,25 +217,25 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
         final statCards = [
           _StatCard(
-            title: 'Tổng Người Dùng',
+            title: l10n.totalUsers,
             value: stats.totalUsers.toString(),
             icon: Icons.people,
             color: const Color(0xFF0BDA50),
           ),
           _StatCard(
-            title: 'Đang Hoạt Động',
+            title: l10n.activeUsers,
             value: stats.activeUsers.toString(),
             icon: Icons.check_circle,
             color: const Color(0xFF10B981),
           ),
           _StatCard(
-            title: 'Không Hoạt Động',
+            title: l10n.inactiveUsers,
             value: stats.inactiveUsers.toString(),
             icon: Icons.cancel,
             color: const Color(0xFFEF4444),
           ),
           _StatCard(
-            title: 'Quản Trị Viên',
+            title: l10n.superusers,
             value: stats.superusers.toString(),
             icon: Icons.admin_panel_settings,
             color: const Color(0xFF608a6e),
@@ -290,10 +293,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           Expanded(
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Tìm kiếm theo email, tên người dùng...',
+              decoration: InputDecoration(
+                hintText: l10n.searchUserHint,
                 border: InputBorder.none,
-                hintStyle: TextStyle(color: Color(0xFF9ca3af)),
+                hintStyle: const TextStyle(color: Color(0xFF9ca3af)),
               ),
               onSubmitted: (value) {
                 context.read<AdminViewModel>().searchUsers(value);
@@ -324,9 +327,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text(
-              'Tìm kiếm',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            child: Text(
+              l10n.search,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -369,7 +372,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => viewModel.refresh(),
-                  child: const Text('Thử lại'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -384,15 +387,15 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFFF0F5F1)),
             ),
-            child: const Center(
+            child: Center(
               child: Column(
                 children: [
-                  Icon(Icons.people_outline,
+                  const Icon(Icons.people_outline,
                       size: 64, color: Color(0xFF9ca3af)),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Text(
-                    'Không tìm thấy người dùng',
-                    style: TextStyle(
+                    l10n.userNotFound,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF4B5563),
@@ -440,22 +443,31 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 ),
                 Expanded(
                   flex: 2,
-                  child: _buildHeaderCell('Tên người dùng'),
+                  child: _buildHeaderCell(l10n.usernameLabel),
                 ),
                 Expanded(
                   flex: 2,
-                  child: _buildHeaderCell('Họ và tên'),
+                  child: _buildHeaderCell(l10n.fullNameLabel),
                 ),
                 Expanded(
                   flex: 1,
-                  child: _buildHeaderCell('Trạng thái'),
+                  child: _buildHeaderCell(l10n.status),
                 ),
                 Expanded(
                   flex: 1,
-                  child: _buildHeaderCell('Ngày tạo'),
+                  child: _buildHeaderCell(l10n.createdAt),
                 ),
-                const SizedBox(
-                    width: 120, child: Center(child: Text('Hành động'))),
+                SizedBox(
+                    width: 120,
+                    child: Center(
+                        child: Text(
+                      l10n.actions,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF111813),
+                        fontSize: 14,
+                      ),
+                    ))),
               ],
             ),
           ),
@@ -510,17 +522,17 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0BDA50).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Text(
-                      'Admin',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF0BDA50),
+                        color: const Color(0xFF0BDA50).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(4),
                       ),
-                    ),
+                      child: Text(
+                        l10n.adminRole,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0BDA50),
+                        ),
+                      ),
                   ),
                 ],
               ],
@@ -559,13 +571,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     size: 20,
                   ),
                   onPressed: () => _showStatusDialog(user),
-                  tooltip: user.isActive ? 'Vô hiệu hóa' : 'Kích hoạt',
+                  tooltip: user.isActive ? l10n.deactivate : l10n.activate,
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete,
                       color: Color(0xFFEF4444), size: 20),
                   onPressed: () => _showDeleteDialog(user),
-                  tooltip: 'Xóa',
+                  tooltip: l10n.delete,
                 ),
               ],
             ),
@@ -647,9 +659,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     color: const Color(0xFF0BDA50).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
-                    'Admin',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.adminRole,
+                    style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF0BDA50),
@@ -669,7 +681,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   user.isActive ? Icons.block : Icons.check_circle,
                   size: 18,
                 ),
-                label: Text(user.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'),
+                label: Text(user.isActive ? l10n.deactivate : l10n.activate),
                 style: TextButton.styleFrom(
                   foregroundColor: user.isActive
                       ? const Color(0xFFEF4444)
@@ -680,7 +692,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               TextButton.icon(
                 onPressed: () => _showDeleteDialog(user),
                 icon: const Icon(Icons.delete, size: 18),
-                label: const Text('Xóa'),
+                label: Text(l10n.delete),
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFFEF4444),
                 ),
@@ -702,7 +714,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        isActive ? 'Hoạt động' : 'Không hoạt động',
+        isActive ? l10n.activeStatus : l10n.inactiveStatus,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -730,7 +742,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Trang ${viewModel.currentPage} / ${viewModel.totalPages} (${viewModel.total} người dùng)',
+                '${l10n.page} ${viewModel.currentPage} / ${viewModel.totalPages} (${viewModel.total} ${l10n.users.toLowerCase()})',
                 style: const TextStyle(
                   fontSize: 14,
                   color: Color(0xFF608a6e),
@@ -814,14 +826,14 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xác nhận xóa'),
+        title: Text(l10n.confirmDelete),
         content: Text(
-          'Bạn có chắc chắn muốn xóa người dùng "${user.username}"?\n\nHành động này không thể hoàn tác.',
+          l10n.deleteUserConfirmMsg(user.username),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -833,9 +845,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      success
-                          ? 'Đã xóa người dùng thành công'
-                          : 'Không thể xóa người dùng',
+                      success ? l10n.deleteSuccess : l10n.deleteFailed,
                     ),
                     backgroundColor: success
                         ? const Color(0xFF10B981)
@@ -848,7 +858,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               backgroundColor: const Color(0xFFEF4444),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Xóa'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -860,17 +870,16 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title:
-            Text(newStatus ? 'Kích hoạt người dùng' : 'Vô hiệu hóa người dùng'),
+        title: Text(newStatus ? l10n.activate : l10n.deactivate),
         content: Text(
           newStatus
-              ? 'Bạn có muốn kích hoạt người dùng "${user.username}"?'
-              : 'Bạn có muốn vô hiệu hóa người dùng "${user.username}"?',
+              ? '${l10n.activate} "${user.username}"?'
+              : '${l10n.deactivate} "${user.username}"?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -886,8 +895,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   SnackBar(
                     content: Text(
                       success
-                          ? 'Đã cập nhật trạng thái thành công'
-                          : 'Không thể cập nhật trạng thái',
+                          ? l10n.updateStatusSuccess
+                          : l10n.updateStatusFailed,
                     ),
                     backgroundColor: success
                         ? const Color(0xFF10B981)
@@ -900,7 +909,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               backgroundColor: const Color(0xFF0BDA50),
               foregroundColor: const Color(0xFF111813),
             ),
-            child: const Text('Xác nhận'),
+            child: Text(l10n.confirm),
           ),
         ],
       ),
@@ -921,9 +930,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               children: [
                 const Icon(Icons.landscape, size: 64, color: Color(0xFF9ca3af)),
                 const SizedBox(height: 16),
-                const Text(
-                  'Chưa có vùng trồng nào',
-                  style: TextStyle(
+                Text(
+                  l10n.noFieldsFound,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF4B5563),
@@ -932,7 +941,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => viewModel.loadFarms(refresh: true),
-                  child: const Text('Tải lại'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -954,7 +963,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                         ? const CircularProgressIndicator()
                         : TextButton(
                             onPressed: () => viewModel.loadFarms(),
-                            child: const Text('Tải thêm'),
+                            child: Text(l10n.loadMore),
                           ),
                   ),
                 );
@@ -1002,7 +1011,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  farm.cropType ?? 'Chưa xác định',
+                  farm.cropType ?? l10n.unknown,
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1026,18 +1035,31 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             children: [
               const Icon(Icons.person, size: 16, color: Color(0xFF608a6e)),
               const SizedBox(width: 8),
-              const Text(
-                'Chủ sở hữu: ',
-                style: TextStyle(color: Color(0xFF608a6e)),
-              ),
               Text(
-                farm.userFullName ?? farm.username,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                l10n.ownerLabel,
+                style: const TextStyle(color: Color(0xFF608a6e)),
               ),
-              const SizedBox(width: 8),
-              Text(
-                '(${farm.userEmail})',
-                style: const TextStyle(color: Color(0xFF9ca3af), fontSize: 12),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        farm.userFullName ?? farm.username,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        '(${farm.userEmail})',
+                        style: const TextStyle(
+                            color: Color(0xFF9ca3af), fontSize: 12),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1046,13 +1068,18 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             children: [
               const Icon(Icons.straighten, size: 16, color: Color(0xFF608a6e)),
               const SizedBox(width: 8),
-              const Text(
-                'Diện tích: ',
-                style: TextStyle(color: Color(0xFF608a6e)),
-              ),
               Text(
-                farm.areaSize != null ? '${farm.areaSize} m²' : 'Chưa xác định',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                l10n.areaLabel,
+                style: const TextStyle(color: Color(0xFF608a6e)),
+              ),
+              Expanded(
+                child: Text(
+                  farm.areaSize != null
+                      ? '${farm.areaSize!.toStringAsFixed(2)} m²'
+                      : l10n.unknown,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -1087,13 +1114,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   );
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Không tìm thấy vị trí vùng trồng này')),
+                    SnackBar(
+                        content: Text(l10n.locationNotFound)),
                   );
                 }
               },
               icon: const Icon(Icons.map_outlined),
-              label: const Text('Xem chi tiết trên bản đồ'),
+              label: Text(l10n.viewOnMap),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF0BDA50),
                 side: const BorderSide(color: Color(0xFF0BDA50)),
@@ -1134,9 +1161,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Phân Bố Loại Cây Trồng',
-                style: TextStyle(
+              Text(
+                l10n.cropDistribution,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF111813),

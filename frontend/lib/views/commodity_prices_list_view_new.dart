@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import '../models/api_models.dart';
 import '../viewmodels/commodity_price_viewmodel.dart';
 import 'commodity_price_detail_view.dart';
+import '../l10n/app_localizations.dart';
+import '../utils/mock_translation.dart';
 
 class CommodityPricesListView extends StatefulWidget {
   const CommodityPricesListView({super.key});
@@ -31,11 +33,14 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final localeCode = Localizations.localeOf(context).languageCode;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Thị Trường Nông Sản',
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(l10n.marketTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
         backgroundColor: const Color(0xFF00C853),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -55,7 +60,7 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
                   const Icon(Icons.error_outline, size: 64, color: Colors.red),
                   const SizedBox(height: 16),
                   Text(
-                    'Lỗi: ${viewModel.error}',
+                    '${l10n.errorPrefix}${viewModel.error}',
                     style: const TextStyle(color: Colors.red),
                   ),
                   const SizedBox(height: 16),
@@ -65,7 +70,7 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
                       backgroundColor: const Color(0xFF00C853),
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Thử lại'),
+                    child: Text(l10n.retry),
                   ),
                 ],
               ),
@@ -85,7 +90,7 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
                     child: Row(
                       children: [
                         _buildCategoryTab(
-                          'Tất cả',
+                          l10n.catAll,
                           viewModel.selectedCategory == null,
                           () {
                             viewModel.setSelectedCategory(null);
@@ -97,7 +102,7 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
                           return Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: _buildCategoryTab(
-                              _formatCategory(category),
+                              _formatCategory(category, l10n),
                               viewModel.selectedCategory == category,
                               () {
                                 viewModel.setSelectedCategory(category);
@@ -123,23 +128,23 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
                 ),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       flex: 3,
                       child: Text(
-                        'Tên',
-                        style: TextStyle(
+                        l10n.nameLabel,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Colors.grey,
                         ),
                       ),
                     ),
-                    const Expanded(
+                    Expanded(
                       flex: 2,
                       child: Text(
-                        'Giá gần nhất',
+                        l10n.latestPrice,
                         textAlign: TextAlign.right,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Colors.grey,
@@ -150,7 +155,7 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
                     Expanded(
                       flex: 2,
                       child: Text(
-                        'Thay đổi 24h',
+                        l10n.change24h,
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: 12,
@@ -174,7 +179,7 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
                   ),
                   itemBuilder: (context, index) {
                     final commodity = viewModel.commodities[index];
-                    return _CommodityRow(commodity: commodity);
+                    return _CommodityRow(commodity: commodity, localeCode: localeCode);
                   },
                 ),
               ),
@@ -210,27 +215,24 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
     );
   }
 
-  String _formatCategory(String category) {
-    // Map category từ tiếng Anh sang tiếng Việt
-    final categoryMap = {
-      'grains': 'Ngũ cốc',
-      'fruits': 'Trái cây',
-      'spices': 'Gia vị',
-      'rubber': 'Cao su',
-      'nuts': 'Hạt',
-      'coffee': 'Cà phê',
-      'vegetables': 'Rau củ',
-      'legumes': 'Đậu',
-      'oilseeds': 'Hạt có dầu',
-      'sugar': 'Đường',
-      'tea': 'Trà',
-      'tobacco': 'Thuốc lá',
-      'cotton': 'Bông',
-      'all': 'Tất cả',
-    };
-    
-    // Chuyển về lowercase để so sánh
+  String _formatCategory(String category, AppLocalizations l10n) {
     final lowerCategory = category.toLowerCase().replaceAll('_', ' ');
+    final categoryMap = {
+      'grains': l10n.catGrains,
+      'fruits': l10n.catFruits,
+      'spices': l10n.catSpices,
+      'rubber': l10n.catRubber,
+      'nuts': l10n.catNuts,
+      'coffee': l10n.catCoffee,
+      'vegetables': l10n.catVegetables,
+      'legumes': l10n.catLegumes,
+      'oilseeds': l10n.catOilseeds,
+      'sugar': l10n.catSugar,
+      'tea': l10n.catTea,
+      'tobacco': l10n.catTobacco,
+      'cotton': l10n.catCotton,
+      'all': l10n.catAll,
+    };
     
     // Trả về tiếng Việt nếu có trong map, nếu không thì format title case
     return categoryMap[lowerCategory] ?? 
@@ -242,13 +244,20 @@ class _CommodityPricesListViewState extends State<CommodityPricesListView> {
 
 class _CommodityRow extends StatelessWidget {
   final CommodityPriceDTO commodity;
+  final String localeCode;
 
-  const _CommodityRow({required this.commodity});
+  const _CommodityRow({required this.commodity, required this.localeCode});
+
+  String _getTranslatedName(String name, String locale) {
+    return name.tr(locale);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final priceFormat =
-        NumberFormat.currency(locale: 'vi_VN', symbol: '₫', decimalDigits: 0);
+    final priceFormat = NumberFormat.currency(
+        locale: localeCode == 'en' ? 'en_US' : 'vi_VN',
+        symbol: '₫',
+        decimalDigits: 0);
     final isPositive = (commodity.priceChangePercent24h ?? 0) >= 0;
     final changeColor =
         isPositive ? const Color(0xFF00C853) : const Color(0xFFE53935);
@@ -277,7 +286,7 @@ class _CommodityRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    commodity.name,
+                    _getTranslatedName(commodity.name, localeCode),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,

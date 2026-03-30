@@ -219,39 +219,38 @@ class WeatherService {
   }
 
   // Helper to map WMO weather codes to description and icon
-  Map<String, dynamic> getWeatherInfo(int code) {
-    // WMO Weather interpretation codes (WW)
-    // https://open-meteo.com/en/docs
+  Map<String, dynamic> getWeatherInfo(int code, String localeCode) {
+    final isEn = localeCode == 'en';
     switch (code) {
       case 0:
-        return {'desc': 'Trời quang', 'icon': 'clear_day'};
+        return {'desc': isEn ? 'Clear' : 'Trời quang', 'icon': 'clear_day'};
       case 1:
-        return {'desc': 'Chủ yếu là nắng', 'icon': 'partly_cloudy_day'};
+        return {'desc': isEn ? 'Mostly sunny' : 'Chủ yếu là nắng', 'icon': 'partly_cloudy_day'};
       case 2:
-        return {'desc': 'Có mây', 'icon': 'partly_cloudy_day'};
+        return {'desc': isEn ? 'Cloudy' : 'Có mây', 'icon': 'partly_cloudy_day'};
       case 3:
-        return {'desc': 'Nhiều mây', 'icon': 'cloudy'};
+        return {'desc': isEn ? 'Overcast' : 'Nhiều mây', 'icon': 'cloudy'};
       case 45:
       case 48:
-        return {'desc': 'Sương mù', 'icon': 'foggy'};
+        return {'desc': isEn ? 'Fog' : 'Sương mù', 'icon': 'foggy'};
       case 51:
       case 53:
       case 55:
-        return {'desc': 'Mưa phùn', 'icon': 'rainy_light'};
+        return {'desc': isEn ? 'Drizzle' : 'Mưa phùn', 'icon': 'rainy_light'};
       case 61:
       case 63:
       case 65:
-        return {'desc': 'Mưa', 'icon': 'rainy'};
+        return {'desc': isEn ? 'Rain' : 'Mưa', 'icon': 'rainy'};
       case 80:
       case 81:
       case 82:
-        return {'desc': 'Mưa rào', 'icon': 'rainy_heavy'};
+        return {'desc': isEn ? 'Showers' : 'Mưa rào', 'icon': 'rainy_heavy'};
       case 95:
       case 96:
       case 99:
-        return {'desc': 'Dông', 'icon': 'thunderstorm'};
+        return {'desc': isEn ? 'Thunderstorm' : 'Dông', 'icon': 'thunderstorm'};
       default:
-        return {'desc': 'Không xác định', 'icon': 'cloud'};
+        return {'desc': isEn ? 'Unknown' : 'Không xác định', 'icon': 'cloud'};
     }
   }
 

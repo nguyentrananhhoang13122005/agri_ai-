@@ -8,6 +8,9 @@ import 'package:provider/provider.dart';
 
 import '../viewmodels/farm_map_viewmodel.dart';
 import 'satellite_monitoring_screen.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import '../utils/mock_translation.dart';
+import '../l10n/app_localizations.dart';
 
 class FarmMapScreen extends StatefulWidget {
   const FarmMapScreen({super.key});
@@ -20,7 +23,11 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
   final MapController _mapController = MapController();
 
   // Form data for new field (UI state)
-  String newFieldCropType = 'Lúa';
+  String newFieldCropType = 'Rice';
+
+  // Getters for localization to avoid passing it to every helper method
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+  String get localeCode => Localizations.localeOf(context).languageCode;
 
   @override
   void initState() {
@@ -30,7 +37,9 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
       viewModel.initData();
       viewModel.addListener(() {
         if (viewModel.isDrawingComplete) {
-          _showFieldInfoDialog(context, viewModel);
+          if (l10n != null) {
+            _showFieldInfoDialog(context, viewModel);
+          }
           viewModel.resetDrawingComplete();
         }
       });
@@ -48,7 +57,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
         return Scaffold(
           backgroundColor: const Color(0xFFF5F8F6),
           appBar: AppBar(
-            title: const Text('Bản đồ nông trại'),
+            title: Text(l10n.farmMapTitle),
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.transparent,
             automaticallyImplyLeading: false,
@@ -74,9 +83,9 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                       onPressed: viewModel.startDrawingMode,
                       backgroundColor: const Color(0xFF0BDA50),
                       icon: const Icon(Icons.draw, color: Colors.white),
-                      label: const Text(
-                        'Vẽ Vùng Trồng',
-                        style: TextStyle(
+                      label: Text(
+                        l10n.drawField,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -94,9 +103,9 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Quản lý Vùng trồng',
-            style: TextStyle(
+          Text(
+            l10n.manageFields,
+            style: const TextStyle(
               fontSize: 36,
               fontWeight: FontWeight.w900,
               color: Color(0xFF111813),
@@ -104,7 +113,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${viewModel.fields.length} vùng đang quản lý',
+            l10n.fieldsManaging(viewModel.fields.length),
             style: const TextStyle(fontSize: 16, color: Color(0xFF608a6e)),
           ),
           const SizedBox(height: 24),
@@ -173,9 +182,9 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Chọn 4 điểm trên bản đồ',
-                                style: TextStyle(
+                              Text(
+                                l10n.select4Points,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF111813),
@@ -183,7 +192,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${viewModel.newFieldPoints.length}/4 điểm đã chọn',
+                                l10n.pointsSelected(viewModel.newFieldPoints.length),
                                 style: const TextStyle(
                                   fontSize: 14,
                                   color: Color(0xFF608a6e),
@@ -195,7 +204,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                         TextButton.icon(
                           onPressed: viewModel.cancelDrawing,
                           icon: const Icon(Icons.close, size: 18),
-                          label: const Text('Hủy'),
+                          label: Text(l10n.cancel),
                           style: TextButton.styleFrom(
                             foregroundColor: Colors.red,
                           ),
@@ -471,9 +480,9 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Chế độ vẽ vùng trồng',
-                              style: TextStyle(
+                            Text(
+                              l10n.drawingMode,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
@@ -481,7 +490,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Chạm ${4 - viewModel.newFieldPoints.length} điểm còn lại',
+                              l10n.touchRemainingPoints(4 - viewModel.newFieldPoints.length),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.95),
                                 fontSize: 13,
@@ -557,9 +566,9 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Vùng trồng của bạn',
-                        style: TextStyle(
+                      Text(
+                        l10n.yourFields,
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF111813),
@@ -567,7 +576,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${viewModel.fields.length} vùng đang quản lý',
+                        l10n.fieldsManaging(viewModel.fields.length),
                         style: const TextStyle(
                           fontSize: 14,
                           color: Color(0xFF608a6e),
@@ -596,7 +605,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '${viewModel.fields.where((f) => f.ndviValue >= 0.7).length} khỏe mạnh',
+                          l10n.healthyFields(viewModel.fields.where((f) => f.ndviValue >= 0.7).length),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -664,7 +673,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                field.name,
+                                field.name.tr(l10n.localeName),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -672,7 +681,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${field.area} ha • ${field.cropType}',
+                                '${field.area} ha • ${field.cropType.tr(l10n.localeName)}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: Color(0xFF6B7280),
@@ -696,27 +705,27 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                             }
                           },
                           itemBuilder: (context) => [
-                            const PopupMenuItem<String>(
+                            PopupMenuItem<String>(
                               value: 'edit',
                               child: Row(
                                 children: [
-                                  Icon(Icons.edit,
+                                  const Icon(Icons.edit,
                                       color: Color(0xFF3B82F6), size: 20),
-                                  SizedBox(width: 8),
-                                  Text('Chỉnh sửa'),
+                                  const SizedBox(width: 8),
+                                  Text(l10n.edit),
                                 ],
                               ),
                             ),
-                            const PopupMenuItem<String>(
+                            PopupMenuItem<String>(
                               value: 'delete',
                               child: Row(
                                 children: [
-                                  Icon(Icons.delete,
+                                  const Icon(Icons.delete,
                                       color: Color(0xFFEF4444), size: 20),
-                                  SizedBox(width: 8),
-                                  Text('Xóa',
+                                  const SizedBox(width: 8),
+                                  Text(l10n.delete,
                                       style:
-                                          TextStyle(color: Color(0xFFEF4444))),
+                                          const TextStyle(color: Color(0xFFEF4444))),
                                 ],
                               ),
                             ),
@@ -740,7 +749,8 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
     );
   }
 
-  void _showFieldInfoDialog(BuildContext context, FarmMapViewModel viewModel) {
+  void _showFieldInfoDialog(
+      BuildContext context, FarmMapViewModel viewModel) {
     final nameController = TextEditingController();
     final calculatedArea = viewModel.calculateArea(viewModel.newFieldPoints);
 
@@ -748,7 +758,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Thông tin Vùng trồng'),
+        title: Text(l10n.fieldInfoTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -768,15 +778,15 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Vùng trồng đã được vẽ',
-                            style: TextStyle(
+                          Text(
+                            l10n.fieldDrawn,
+                            style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),
                           ),
                           Text(
-                            'Diện tích ước tính: ${calculatedArea.toStringAsFixed(2)} ha',
+                            l10n.estimatedArea(calculatedArea.toStringAsFixed(2)),
                             style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF608a6e),
@@ -791,35 +801,35 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
               const SizedBox(height: 20),
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Tên vùng trồng *',
-                  hintText: 'VD: Vùng lúa A1',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.terrain),
+                decoration: InputDecoration(
+                  labelText: l10n.fieldNameLabel,
+                  hintText: l10n.fieldNameHint,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.terrain),
                 ),
                 autofocus: true,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: newFieldCropType,
-                decoration: const InputDecoration(
-                  labelText: 'Loại cây trồng',
+                decoration: InputDecoration(
+                  labelText: l10n.cropType,
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.agriculture),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'Lúa', child: Text('Lúa')),
+                items: [
+                  DropdownMenuItem(value: 'Rice', child: Text(l10n.cropRice)),
                   DropdownMenuItem(
-                    value: 'Cây ăn trái',
-                    child: Text('Cây ăn trái'),
+                    value: 'Fruit Trees',
+                    child: Text(l10n.cropFruit),
                   ),
                   DropdownMenuItem(
-                    value: 'Cây công nghiệp',
-                    child: Text('Cây công nghiệp'),
+                    value: 'Industrial Crops',
+                    child: Text(l10n.cropIndustrial),
                   ),
-                  DropdownMenuItem(value: 'Rau màu', child: Text('Rau màu')),
+                  DropdownMenuItem(value: 'Vegetables', child: Text(l10n.cropVegetable)),
                 ],
-                onChanged: (v) => setState(() => newFieldCropType = v ?? 'Lúa'),
+                onChanged: (v) => setState(() => newFieldCropType = v ?? 'Rice'),
               ),
             ],
           ),
@@ -830,14 +840,14 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
               Navigator.pop(context);
               viewModel.cancelDrawing();
             },
-            child: const Text('Hủy'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               if (nameController.text.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Vui lòng nhập tên vùng trồng!'),
+                  SnackBar(
+                    content: Text(l10n.enterFieldName),
                   ),
                 );
                 return;
@@ -852,9 +862,9 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
               Navigator.pop(context);
 
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('✅ Đã thêm vùng trồng mới!'),
-                  backgroundColor: Color(0xFF0BDA50),
+                SnackBar(
+                  content: Text(l10n.fieldAdded),
+                  backgroundColor: const Color(0xFF0BDA50),
                 ),
               );
             },
@@ -862,7 +872,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
               backgroundColor: const Color(0xFF0BDA50),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Lưu'),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -878,7 +888,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Chỉnh sửa Vùng trồng'),
+          title: Text(l10n.editField),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -886,32 +896,32 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
               children: [
                 TextField(
                   controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Tên vùng trồng',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.edit_location_alt),
+                  decoration: InputDecoration(
+                    labelText: l10n.fieldName,
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.edit_location_alt),
                   ),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   initialValue: editCropType,
-                  decoration: const InputDecoration(
-                    labelText: 'Loại cây trồng',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.agriculture),
+                  decoration: InputDecoration(
+                    labelText: l10n.cropType,
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.agriculture),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'Lúa', child: Text('Lúa')),
+                  items: [
+                    DropdownMenuItem(value: 'Rice', child: Text(l10n.cropRice)),
                     DropdownMenuItem(
-                      value: 'Cây ăn trái',
-                      child: Text('Cây ăn trái'),
+                      value: 'Fruit Trees',
+                      child: Text(l10n.cropFruit),
                     ),
                     DropdownMenuItem(
-                      value: 'Cây công nghiệp',
-                      child: Text('Cây công nghiệp'),
+                      value: 'Industrial Crops',
+                      child: Text(l10n.cropIndustrial),
                     ),
-                    DropdownMenuItem(value: 'Rau màu', child: Text('Rau màu')),
-                    DropdownMenuItem(value: 'Khác', child: Text('Khác')),
+                    DropdownMenuItem(value: 'Vegetables', child: Text(l10n.cropVegetable)),
+                    DropdownMenuItem(value: 'Other', child: Text(l10n.cropOther)),
                   ],
                   onChanged: (v) =>
                       setDialogState(() => editCropType = v ?? editCropType),
@@ -922,14 +932,14 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () async {
                 if (nameController.text.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Vui lòng nhập tên vùng trồng!'),
+                    SnackBar(
+                      content: Text(l10n.enterFieldName),
                     ),
                   );
                   return;
@@ -948,8 +958,8 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                     SnackBar(
                       content: Text(
                         success
-                            ? '✅ Đã cập nhật vùng trồng!'
-                            : '❌ Không thể cập nhật vùng trồng',
+                            ? l10n.fieldUpdated
+                            : l10n.updateFailed,
                       ),
                       backgroundColor: success
                           ? const Color(0xFF0BDA50)
@@ -962,7 +972,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                 backgroundColor: const Color(0xFF3B82F6),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Lưu'),
+              child: Text(l10n.save),
             ),
           ],
         ),
@@ -975,12 +985,12 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xác nhận xóa'),
+        title: Text(l10n.confirmDelete),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Bạn có chắc chắn muốn xóa vùng trồng "${field.name}"?'),
+            Text(l10n.deleteConfirmMsg(field.name.tr(l10n.localeName))),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -988,14 +998,14 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                 color: const Color(0xFFFEE2E2),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.warning_amber, color: Color(0xFFEF4444)),
-                  SizedBox(width: 8),
+                  const Icon(Icons.warning_amber, color: Color(0xFFEF4444)),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Hành động này không thể hoàn tác. Tất cả dữ liệu liên quan đến vùng trồng sẽ bị xóa.',
-                      style: TextStyle(
+                      l10n.deleteWarning,
+                      style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFFEF4444),
                       ),
@@ -1009,7 +1019,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -1022,8 +1032,8 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
                   SnackBar(
                     content: Text(
                       success
-                          ? '✅ Đã xóa vùng trồng!'
-                          : '❌ Không thể xóa vùng trồng',
+                          ? l10n.fieldDeleted
+                          : l10n.deleteFailed,
                     ),
                     backgroundColor: success
                         ? const Color(0xFF0BDA50)
@@ -1036,7 +1046,7 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
               backgroundColor: const Color(0xFFEF4444),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Xóa'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -1044,14 +1054,14 @@ class _FarmMapScreenState extends State<FarmMapScreen> {
   }
 
   Color _getCropColor(String type) {
-    if (type == 'Lúa') return const Color(0xFF10B981);
-    if (type == 'Cây ăn trái') return const Color(0xFFF59E0B);
+    if (type == 'Rice' || type == 'Lúa') return const Color(0xFF10B981);
+    if (type == 'Fruit Trees' || type == 'Cây ăn trái') return const Color(0xFFF59E0B);
     return const Color(0xFF8B5CF6);
   }
 
   IconData _getCropIcon(String type) {
-    if (type == 'Lúa') return Icons.grass;
-    if (type == 'Cây ăn trái') return Icons.agriculture;
+    if (type == 'Rice' || type == 'Lúa') return Icons.grass;
+    if (type == 'Fruit Trees' || type == 'Cây ăn trái') return Icons.agriculture;
     return Icons.spa;
   }
 }

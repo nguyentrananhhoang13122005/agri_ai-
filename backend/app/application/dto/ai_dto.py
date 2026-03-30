@@ -12,6 +12,7 @@ from pydantic import BaseModel
 class ChatRequestDTO(BaseModel):
     """Request DTO for AI chat."""
     message: str
+    language: Optional[str] = "vi"
     context: Optional[dict] = None  # weather, soil, disease, location, crop, ndvi
 
 
@@ -23,6 +24,7 @@ class ChatResponseDTO(BaseModel):
 
 class FarmInsightRequestDTO(BaseModel):
     """Request DTO for generating farm insights."""
+    language: Optional[str] = "vi"
     weather: Optional[dict] = None
     soil: Optional[dict] = None
     disease: Optional[str] = None

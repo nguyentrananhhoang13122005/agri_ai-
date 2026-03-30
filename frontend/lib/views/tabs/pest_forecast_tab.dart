@@ -8,6 +8,8 @@ import '../../models/crop_field.dart';
 import '../../viewmodels/farm_map_viewmodel.dart';
 import '../../viewmodels/pest_forecast_viewmodel.dart';
 import '../../widgets/pest_risk_card.dart';
+import '../../l10n/app_localizations.dart';
+import '../../utils/mock_translation.dart';
 
 class PestForecastTab extends StatefulWidget {
   const PestForecastTab({super.key});
@@ -23,6 +25,18 @@ class _PestForecastTabState extends State<PestForecastTab> {
   PestRiskForecastResponseDTO? _currentForecast;
   String? _errorMessage;
   int _selectedYearsBack = 5; // Default: 5 years
+
+  String _getTranslatedPest(String name, String locale) {
+    if (locale == 'vi') return name;
+    final map = {
+      'Rầy nâu hại lúa': 'Brown planthopper',
+      'Sâu cuốn lá nhỏ hại lúa': 'Rice leaf folder',
+      'Nấm đạo ôn hại lúa': 'Rice blast fungus',
+      'Bệnh đạo ôn': 'Rice blast disease',
+      'Rầy nâu': 'Brown planthopper'
+    };
+    return map[name] ?? name;
+  }
 
   @override
   void initState() {
@@ -70,6 +84,8 @@ class _PestForecastTabState extends State<PestForecastTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Consumer<FarmMapViewModel>(
       builder: (context, farmViewModel, child) {
         if (farmViewModel.isLoading) {
@@ -79,7 +95,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
         }
 
         if (farmViewModel.fields.isEmpty) {
-          return _buildEmptyState();
+          return _buildEmptyState(l10n);
         }
 
         return Stack(
@@ -92,18 +108,18 @@ class _PestForecastTabState extends State<PestForecastTab> {
                 ),
                 Expanded(
                   flex: 2,
-                  child: _buildFieldsList(farmViewModel),
+                  child: _buildFieldsList(farmViewModel, l10n),
                 ),
               ],
             ),
-            if (_selectedField != null) _buildBottomSheet(),
+            if (_selectedField != null) _buildBottomSheet(l10n),
           ],
         );
       },
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32.0),
@@ -124,7 +140,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
             ),
             const SizedBox(height: 24),
             Text(
-              'Chưa có vùng trồng',
+              l10n.noFieldCreated,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -133,7 +149,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Hãy tạo vùng trồng trong tab "Bản đồ" để xem dự báo rủi ro sâu bệnh',
+              l10n.createFieldHint,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -224,7 +240,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
     );
   }
 
-  Widget _buildBottomSheet() {
+  Widget _buildBottomSheet(AppLocalizations l10n) {
     return DraggableScrollableSheet(
       initialChildSize: 0.4,
       minChildSize: 0.2,
@@ -253,7 +269,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldHeader(),
+                    _buildFieldHeader(l10n),
                     const SizedBox(height: 20),
                     if (_isLoadingForecast)
                       const Center(
@@ -264,9 +280,9 @@ class _PestForecastTabState extends State<PestForecastTab> {
                         ),
                       )
                     else if (_errorMessage != null)
-                      _buildErrorCard()
+                      _buildErrorCard(l10n)
                     else if (_currentForecast != null)
-                      _buildForecastContent(),
+                      _buildForecastContent(l10n),
                   ],
                 ),
               ),
@@ -289,7 +305,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
     );
   }
 
-  Widget _buildFieldHeader() {
+  Widget _buildFieldHeader(AppLocalizations l10n) {
     if (_selectedField == null) return const SizedBox.shrink();
 
     return Column(
@@ -350,7 +366,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
         Row(
           children: [
             Text(
-              'Xem lịch sử:',
+              l10n.viewHistory,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -367,7 +383,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: FilterChip(
-                        label: Text('$years năm'),
+                        label: Text(l10n.years(years)),
                         selected: isSelected,
                         onSelected: (selected) {
                           if (selected && _selectedYearsBack != years) {
@@ -406,7 +422,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
     );
   }
 
-  Widget _buildErrorCard() {
+  Widget _buildErrorCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -419,7 +435,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
           Icon(Icons.error_outline, size: 48, color: Colors.red.shade400),
           const SizedBox(height: 12),
           Text(
-            'Không thể tải dữ liệu',
+            l10n.cannotLoadData,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -428,7 +444,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
           ),
           const SizedBox(height: 8),
           Text(
-            _errorMessage ?? 'Đã xảy ra lỗi không xác định',
+            _errorMessage ?? l10n.unknownError,
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.red.shade700),
           ),
@@ -436,7 +452,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
           ElevatedButton.icon(
             onPressed: () => _onFieldTapped(_selectedField!),
             icon: const Icon(Icons.refresh),
-            label: const Text('Thử lại'),
+            label: Text(l10n.retry),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF0BDA50),
               foregroundColor: Colors.white,
@@ -447,21 +463,21 @@ class _PestForecastTabState extends State<PestForecastTab> {
     );
   }
 
-  Widget _buildForecastContent() {
+  Widget _buildForecastContent(AppLocalizations l10n) {
     if (_currentForecast == null) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildRiskSummaryCard(_currentForecast!),
+        _buildRiskSummaryCard(_currentForecast!, l10n),
         const SizedBox(height: 24),
-        _buildSectionTitle('Cảnh báo hoạt động'),
+        _buildSectionTitle(l10n.activityWarning),
         const SizedBox(height: 12),
-        _buildWarningsList(_currentForecast!.warnings),
+        _buildWarningsList(_currentForecast!.warnings, l10n),
         const SizedBox(height: 24),
-        _buildSectionTitle('Lịch sử xuất hiện ($_selectedYearsBack năm)'),
+        _buildSectionTitle(l10n.historyTitle(_selectedYearsBack)),
         const SizedBox(height: 16),
-        _buildHistoricalChartCard(_currentForecast!.pestSummary),
+        _buildHistoricalChartCard(_currentForecast!.pestSummary, l10n),
       ],
     );
   }
@@ -477,7 +493,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
     );
   }
 
-  Widget _buildRiskSummaryCard(PestRiskForecastResponseDTO forecast) {
+  Widget _buildRiskSummaryCard(PestRiskForecastResponseDTO forecast, AppLocalizations l10n) {
     final bool highRisk = forecast.warnings.any((w) => w.riskLevel.toUpperCase() == 'HIGH');
     final bool mediumRisk =
         forecast.warnings.any((w) => w.riskLevel.toUpperCase() == 'MEDIUM');
@@ -491,22 +507,20 @@ class _PestForecastTabState extends State<PestForecastTab> {
     if (highRisk) {
       color = const Color(0xFFDC2626);
       bgColor = const Color(0xFFFEF2F2);
-      title = 'Cảnh báo Rủi ro Cao';
-      message =
-          'Dữ liệu lịch sử cho thấy nguy cơ bùng phát dịch bệnh cao tại vùng này.';
+      title = l10n.highRiskWarning;
+      message = l10n.highRiskMessage;
       icon = Icons.warning_rounded;
     } else if (mediumRisk) {
       color = const Color(0xFFD97706);
       bgColor = const Color(0xFFFFFBEB);
-      title = 'Rủi ro Trung bình';
-      message = 'Một số loài sâu bệnh đã xuất hiện trong những năm gần đây.';
+      title = l10n.mediumRisk;
+      message = l10n.mediumRiskMessage;
       icon = Icons.info_rounded;
     } else {
       color = const Color(0xFF059669);
       bgColor = const Color(0xFFECFDF5);
-      title = 'Rủi ro Thấp';
-      message =
-          'Không phát hiện lịch sử dịch bệnh đáng kể trong $_selectedYearsBack năm qua.';
+      title = l10n.lowRisk;
+      message = l10n.lowRiskMessage(_selectedYearsBack);
       icon = Icons.check_circle_rounded;
     }
 
@@ -557,7 +571,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
     );
   }
 
-  Widget _buildWarningsList(List<PestWarningDTO> warnings) {
+  Widget _buildWarningsList(List<PestWarningDTO> warnings, AppLocalizations l10n) {
     if (warnings.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
@@ -567,7 +581,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
         ),
         child: Center(
           child: Text(
-            'Không có cảnh báo nào',
+            l10n.noWarnings,
             style: TextStyle(color: Colors.grey.shade500),
           ),
         ),
@@ -583,7 +597,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
     );
   }
 
-  Widget _buildHistoricalChartCard(Map<String, PestSummaryDTO> pestSummary) {
+  Widget _buildHistoricalChartCard(Map<String, PestSummaryDTO> pestSummary, AppLocalizations l10n) {
     if (pestSummary.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(24),
@@ -596,7 +610,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
             Icon(Icons.info_outline, size: 48, color: Colors.grey.shade400),
             const SizedBox(height: 12),
             Text(
-              'Chưa có dữ liệu lịch sử',
+              l10n.noHistoryData,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -630,7 +644,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
             Icon(Icons.info_outline, size: 48, color: Colors.grey.shade400),
             const SizedBox(height: 12),
             Text(
-              'Chưa có dữ liệu lịch sử',
+              l10n.noHistoryData,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -667,7 +681,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                       color: Colors.orange.shade700, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Loại sâu bệnh phát hiện',
+                    l10n.detectedPests,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -698,7 +712,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          entry.value.vietnameseName ?? entry.key,
+                          _getTranslatedPest(entry.value.vietnameseName ?? entry.key, Localizations.localeOf(context).languageCode),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -714,7 +728,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          '${entry.value.totalOccurrences} lần',
+                          l10n.occurrences(entry.value.totalOccurrences),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -737,7 +751,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Tổng số lần phát hiện:',
+                      l10n.totalOccurrences,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -745,7 +759,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                       ),
                     ),
                     Text(
-                      '$totalOccurrences lần',
+                      l10n.occurrences(totalOccurrences),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -772,7 +786,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Biểu đồ theo năm',
+                l10n.yearlyChart,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -880,7 +894,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
     }
   }
 
-  Widget _buildFieldsList(FarmMapViewModel farmViewModel) {
+  Widget _buildFieldsList(FarmMapViewModel farmViewModel, AppLocalizations l10n) {
     return Container(
       color: Colors.white,
       child: Column(
@@ -891,16 +905,16 @@ class _PestForecastTabState extends State<PestForecastTab> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Vùng trồng của bạn',
-                  style: TextStyle(
+                Text(
+                  l10n.yourFields,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
                   ),
                 ),
                 Text(
-                  '${farmViewModel.fields.length} vùng đang quản lý',
+                  l10n.fieldsManaging(farmViewModel.fields.length),
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey.shade600,
@@ -959,7 +973,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    field.name,
+                                    field.name.tr(l10n.localeName),
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600,
@@ -968,7 +982,7 @@ class _PestForecastTabState extends State<PestForecastTab> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${field.area.toStringAsFixed(2)} ha • ${field.cropType}',
+                                    '${field.area.toStringAsFixed(2)} ha • ${field.cropType.tr(l10n.localeName)}',
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: Colors.grey.shade600,

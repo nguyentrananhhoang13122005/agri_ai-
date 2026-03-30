@@ -1,0 +1,328 @@
+{
+  "@@locale": "vi",
+
+  "home": "Trang chủ",
+  "map": "Bản đồ",
+  "diagnosis": "Chẩn đoán",
+  "market": "Thị trường",
+  "profile": "Cá nhân",
+  "agribot": "AgriBot",
+
+  "settings": "Cài đặt",
+  "farmMapTitle": "Bản đồ nông trại",
+  "drawField": "Vẽ Vùng Trồng",
+  "manageFields": "Quản lý Vùng trồng",
+  "select4Points": "Chọn 4 điểm trên bản đồ",
+  "pointsSelected": "{count}/4 điểm đã chọn",
+  "@pointsSelected": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "drawingMode": "Chế độ vẽ vùng trồng",
+  "touchRemainingPoints": "Chạm {count} điểm còn lại",
+  "@touchRemainingPoints": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "healthyFields": "{count} khỏe mạnh",
+  "@healthyFields": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "edit": "Chỉnh sửa",
+  "delete": "Xóa",
+  "fieldInfoTitle": "Thông tin Vùng trồng",
+  "fieldDrawn": "Vùng trồng đã được vẽ",
+  "estimatedArea": "Diện tích ước tính: {area} ha",
+  "@estimatedArea": {
+    "placeholders": {
+      "area": {}
+    }
+  },
+  "fieldNameLabel": "Tên vùng trồng *",
+  "fieldNameHint": "VD: Vùng lúa A1",
+  "navStats": "Thống kê",
+  "navCalendar": "Lịch",
+  "navPrices": "Giá",
+  "priceDetailTitle": "Chi Tiết Giá",
+  "dataNotFound": "Không tìm thấy dữ liệu",
+  "goBack": "Quay lại",
+  "highestPrice": "Giá cao nhất",
+  "lowestPrice": "Giá thấp nhất",
+  "recentPriceHistory": "Lịch sử giá gần đây",
+  "dateLabel": "Ngày",
+  "priceLabel": "Giá",
+  "noChartData": "Không có dữ liệu biểu đồ",
+  "personalInfo": "Thông tin cá nhân",
+  "notifications": "Thông báo",
+  "changePassword": "Đổi mật khẩu",
+  "language": "Ngôn ngữ",
+  "vietnamese": "Tiếng Việt",
+  "english": "Tiếng Anh",
+  "logout": "Đăng xuất",
+  "logoutConfirmMsg": "Bạn có chắc chắn muốn đăng xuất?",
+  "cancel": "Hủy",
+  "version": "Phiên bản",
+
+  "hello": "Xin chào,",
+  "defaultUser": "Người dùng",
+  "dashboard": "Bảng điều khiển",
+  "yourFarm": "Trang trại của bạn",
+  "weather": "Thời tiết",
+  "pestAlerts": "Cảnh báo sâu bệnh",
+  "cropPlan": "Kế hoạch mùa vụ",
+  "tasksToday": "Công việc cần làm hôm nay:",
+  "cropHealth": "Sức khỏe cây trồng",
+  "average": "Trung bình",
+  "highest": "Cao nhất",
+  "lowest": "Thấp nhất",
+  "agriPrices": "Giá nông sản",
+
+  "weatherForecast": "Dự Báo Thời Tiết",
+  "weatherDesc": "Thông tin thời tiết nông nghiệp chi tiết và chính xác",
+  "searchLocationHint": "Tìm kiếm địa điểm...",
+  "feelsLike": "Cảm giác như",
+  "humidityLabel": "Độ ẩm",
+  "wind": "Gió",
+  "chanceOfRain": "Khả năng mưa",
+  "detailedForecast": "Dự báo chi tiết",
+  "hourlyBtn": "Hàng giờ",
+  "dailyBtn": "Hàng ngày",
+  "today": "Hôm nay",
+  "aiWeatherAnalysis": "Phân tích AI nông vụ",
+  "riskLabel": "Rủi ro: ",
+  "aiAnalyzing": "AI đang phân tích thời tiết...",
+
+  "noFieldCreated": "Chưa có vùng trồng",
+  "createFieldHint": "Hãy tạo vùng trồng trong tab \"Bản đồ\" để xem dự báo rủi ro sâu bệnh",
+  "viewHistory": "Xem lịch sử:",
+  "years": "{count} năm",
+  "@years": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cannotLoadData": "Không thể tải dữ liệu",
+  "unknownError": "Đã xảy ra lỗi không xác định",
+  "retry": "Thử lại",
+  "activityWarning": "Cảnh báo hoạt động",
+  "historyTitle": "Lịch sử xuất hiện ({years} năm)",
+  "@historyTitle": {
+    "placeholders": {
+      "years": {}
+    }
+  },
+  "highRiskWarning": "Cảnh báo Rủi ro Cao",
+  "highRiskMessage": "Dữ liệu lịch sử cho thấy nguy cơ bùng phát dịch bệnh cao tại vùng này.",
+  "mediumRisk": "Rủi ro Trung bình",
+  "mediumRiskMessage": "Một số loài sâu bệnh đã xuất hiện trong những năm gần đây.",
+  "lowRisk": "Rủi ro Thấp",
+  "lowRiskMessage": "Không phát hiện lịch sử dịch bệnh đáng kể trong {years} năm qua.",
+  "@lowRiskMessage": {
+    "placeholders": {
+      "years": {}
+    }
+  },
+  "noWarnings": "Không có cảnh báo nào",
+  "noHistoryData": "Chưa có dữ liệu lịch sử",
+  "detectedPests": "Loại sâu bệnh phát hiện",
+  "occurrences": "{count} lần",
+  "@occurrences": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "totalOccurrences": "Tổng số lần phát hiện:",
+  "yearlyChart": "Biểu đồ theo năm",
+  
+  "yourFields": "Vùng trồng của bạn",
+  "fieldsManaging": "{count} vùng đang quản lý",
+  "@fieldsManaging": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+
+  "marketTitle": "Thị Trường Nông Sản",
+  "errorPrefix": "Lỗi: ",
+  "nameLabel": "Tên",
+  "latestPrice": "Giá gần nhất",
+  "change24h": "Thay đổi 24h",
+
+  "catGrains": "Ngũ cốc",
+  "catFruits": "Trái cây",
+  "catSpices": "Gia vị",
+  "catRubber": "Cao su",
+  "catNuts": "Hạt",
+  "catCoffee": "Cà phê",
+  "catVegetables": "Rau củ",
+  "catLegumes": "Đậu",
+  "catOilseeds": "Hạt có dầu",
+  "catSugar": "Đường",
+  "catTea": "Trà",
+  "catTobacco": "Thuốc lá",
+  "catCotton": "Bông",
+  "catAll": "Tất cả",
+
+  "aiAssistantTitle": "Trợ lý AI nông nghiệp",
+  "newChat": "Cuộc trò chuyện mới",
+  "clearChatHistory": "Xoá lịch sử trò chuyện hiện tại?",
+  "askAboutCrops": "Hỏi về cây trồng, bệnh hại...",
+  "askCrops1": "Cách phòng trừ sâu bệnh lúa?",
+  "askCrops2": "Lịch tưới tiêu như thế nào?",
+  "askCrops3": "Cách cải tạo đất chua?",
+  "askCrops4": "Thời điểm bón phân NPK?",
+  "askCrops5": "Nhận biết bệnh đạo ôn?",
+  "aiWelcome": "👋 Xin chào! Tôi là **AgriBot** – trợ lý AI nông nghiệp của bạn.\n\nTôi có thể giúp bạn:\n  • 🌱 Tư vấn chăm sóc cây trồng\n  • 🦠 Nhận biết và phòng trừ bệnh hại\n  • 🌤️ Lời khuyên dựa trên thời tiết\n  • 🧪 Cải tạo đất và bón phân\n\nHãy đặt câu hỏi nhé!",
+
+  "analyzeNow": "Phân tích ngay",
+  "analyzingDisease": "Đang phân tích bệnh tật",
+  "waitAnalyzing": "Chờ chút, hệ thống sẽ trả về kết quả chính xác nhất",
+  "diseaseDetected": "Bệnh tật phát hiện",
+  "accuracy": "Độ chính xác",
+  "severity": "Mức độ",
+  "description": "Mô tả",
+  "symptoms": "Triệu chứng",
+  "treatment": "Cách điều trị",
+  "prevention": "Cách phòng ngừa",
+  "analyzeAnother": "Phân tích ảnh khác",
+
+  "insightsTitle": "📊 Nhận xét",
+  "recommendationsTitle": "💡 Khuyến nghị",
+
+  "totalFieldsCount": "Tổng vùng trồng",
+  "unitField": "vùng",
+  "totalArea": "Tổng diện tích",
+  "averageNDVI": "NDVI trung bình",
+  "rainfall": "Mưa",
+  "soilMoisture": "Ẩm đất",
+  "unknown": "Không xác định",
+
+  "alerts": "Cảnh báo",
+  "notificationsUnit": "thông báo",
+  "aiAnalysisTitle": "Phân tích AI",
+  "aiAnalysisSub": "AgriBot phân tích dữ liệu nông trại",
+  "analyze": "Phân tích",
+  "currentWeather": "Thời tiết hiện tại",
+  "fieldStatusTitle": "Tình trạng vùng trồng",
+  "seeAll": "Xem tất cả",
+  "soilMoisture7Days": "Độ ẩm đất (7 ngày)",
+  "recentActivities": "Hoạt động gần đây",
+
+  "diseaseDiagnosis": "Chẩn đoán bệnh",
+  "riskForecast": "Dự báo rủi ro",
+  "monitorCropHealth": "Giám sát sức khỏe cây trồng",
+  "detectDiseaseAi": "Phát hiện bệnh tật bằng trí tuệ nhân tạo",
+  "uploadImageAnalyze": "Tải lên ảnh cây trồng để phân tích bệnh tật",
+  "takeClearPhoto": "Chụp ảnh rõ nét lá, thân hoặc trái cây để được kết quả chính xác",
+  "selectPhoto": "Chọn ảnh",
+  "takePhoto": "Chụp ảnh",
+
+  "newChat": "Cuộc trò chuyện mới",
+  "clearChatHistory": "Xoá lịch sử trò chuyện hiện tại?",
+  "aiAssistant": "Trợ lý AI nông nghiệp",
+  "askAboutCrops": "Hỏi về cây trồng, bệnh hại...",
+
+  "hoursAgo": "{hours} giờ trước",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "daysAgo": "{days} ngày trước",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "pickField": "Chọn vùng trồng",
+  "selectFieldHint": "Chọn một vùng trồng để xem chi tiết",
+  "noNdviHistory": "Chưa có dữ liệu lịch sử NDVI",
+  "ndviChart": "Biểu đồ NDVI",
+  "dataPoints": "{count} điểm dữ liệu",
+  "@dataPoints": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "noSoilData": "Chưa có dữ liệu đất cho khu vực này",
+  "soilDataTitle": "Dữ liệu đất (gần nhất)",
+  "provinceCity": "Tỉnh/TP",
+  "distance": "Khoảng cách",
+  "soilMoisturePercent": "Độ ẩm (%)",
+  "soilType": "Loại đất",
+  "recommendedCrops": "Cây trồng khuyến nghị",
+  "fieldInfo": "Thông tin vùng trồng",
+  "fieldName": "Tên",
+  "cropType": "Loại cây trồng",
+  "ndviStatus": "Trạng thái NDVI",
+  "moistureStatus": "Trạng thái độ ẩm",
+  "mapLayers": "Lớp bản đồ",
+  "layerSatellite": "Vệ tinh",
+  "layerStreet": "Đường phố",
+  "layerTerrain": "Địa hình",
+  "save": "Lưu",
+  "cropRice": "Lúa",
+  "cropFruit": "Cây ăn trái",
+  "cropIndustrial": "Cây công nghiệp",
+  "cropVegetable": "Rau màu",
+  "cropOther": "Khác",
+  "enterFieldName": "Vui lòng nhập tên vùng trồng!",
+  "fieldAdded": "✅ Đã thêm vùng trồng mới!",
+  "editField": "Chỉnh sửa Vùng trồng",
+  "fieldUpdated": "✅ Đã cập nhật vùng trồng!",
+  "updateFailed": "❌ Không thể cập nhật vùng trồng",
+  "confirmDelete": "Xác nhận xóa",
+  "deleteConfirmMsg": "Bạn có chắc chắn muốn xóa vùng trồng \"{name}\"?",
+  "@deleteConfirmMsg": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "deleteWarning": "Hành động này không thể hoàn tác. Tất cả dữ liệu liên quan đến vùng trồng sẽ bị xóa.",
+  "fieldDeleted": "✅ Đã xóa vùng trồng!",
+  "deleteFailed": "❌ Không thể xóa vùng trồng",
+  "adminPanelTitle": "Quản Trị Hệ Thống",
+  "totalUsers": "Tổng Người Dùng",
+  "activeUsers": "Đang Hoạt Động",
+  "inactiveUsers": "Không Hoạt Động",
+  "superusers": "Quản Trị Viên",
+  "overview": "Tổng quan",
+  "users": "Người Dùng",
+  "fields": "Vùng Trồng",
+  "searchUserHint": "Tìm kiếm theo email, tên người dùng...",
+  "status": "Trạng thái",
+  "createdAt": "Ngày tạo",
+  "actions": "Hành động",
+  "activeStatus": "Hoạt động",
+  "inactiveStatus": "Không hoạt động",
+  "deactivate": "Vô hiệu hóa",
+  "activate": "Kích hoạt",
+  "deleteUserConfirmMsg": "Bạn có chắc chắn muốn xóa người dùng \"{username}\"?\n\nHành động này không thể hoàn tác.",
+  "@deleteUserConfirmMsg": {
+    "placeholders": {
+      "username": {}
+    }
+  },
+  "deleteSuccess": "Đã xóa người dùng thành công",
+  "updateStatusSuccess": "Đã cập nhật trạng thái thành công",
+  "noFieldsFound": "Chưa có vùng trồng nào",
+  "ownerLabel": "Chủ sở hữu: ",
+  "areaLabel": "Diện tích: ",
+  "viewOnMap": "Xem chi tiết trên bản đồ",
+  "cropDistribution": "Phân Bố Loại Cây Trồng",
+  "loadMore": "Tải thêm",
+  "confirm": "Xác nhận",
+  "usernameLabel": "Tên người dùng",
+  "fullNameLabel": "Họ và tên",
+  "locationNotFound": "Không tìm thấy vị trí vùng trồng này",
+  "page": "Trang",
+  "refresh": "Làm mới",
+  "search": "Tìm kiếm",
+  "userNotFound": "Không tìm thấy người dùng",
+  "adminRole": "Quản trị viên",
+  "updateStatusFailed": "Cập nhật trạng thái thất bại"
+}

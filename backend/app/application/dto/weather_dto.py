@@ -95,6 +95,7 @@ class WeatherAnalysisDTO(BaseModel):
 
 class WeatherAnalysisRequestDTO(BaseModel):
     """Request payload for weather analysis."""
+    language: Optional[str] = "vi"
     location: str
     temperature: float
     apparent_temperature: float

@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../models/api_models.dart';
+import '../utils/mock_translation.dart';
+import '../l10n/app_localizations.dart';
 import '../viewmodels/commodity_price_viewmodel.dart';
 import '../views/commodity_price_detail_view.dart';
 
@@ -17,6 +19,8 @@ class MarketScreen extends StatefulWidget {
 }
 
 class _MarketScreenState extends State<MarketScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+
   @override
   void initState() {
     super.initState();
@@ -33,8 +37,8 @@ class _MarketScreenState extends State<MarketScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Thị Trường Nông Sản',
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(l10n.marketTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
@@ -55,7 +59,7 @@ class _MarketScreenState extends State<MarketScreen> {
                   const Icon(Icons.error_outline, size: 64, color: Colors.red),
                   const SizedBox(height: 16),
                   Text(
-                    'Lỗi: ${viewModel.error}',
+                    '${l10n.errorPrefix}${viewModel.error}',
                     style: const TextStyle(color: Colors.red),
                   ),
                   const SizedBox(height: 16),
@@ -65,7 +69,7 @@ class _MarketScreenState extends State<MarketScreen> {
                       backgroundColor: const Color(0xFF00C853),
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Thử lại'),
+                    child: Text(l10n.retry),
                   ),
                 ],
               ),
@@ -85,7 +89,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     child: Row(
                       children: [
                         _buildCategoryTab(
-                          'Tất cả',
+                          l10n.catAll,
                           viewModel.selectedCategory == null,
                           () {
                             viewModel.setSelectedCategory(null);
@@ -123,10 +127,10 @@ class _MarketScreenState extends State<MarketScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Tên',
-                        style: TextStyle(
+                        l10n.localeName == 'en' ? 'Name' : 'Tên',
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Colors.grey,
@@ -137,7 +141,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     SizedBox(
                       width: 110,
                       child: Text(
-                        'Giá gần nhất',
+                        l10n.latestPrice,
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: 12,
@@ -150,7 +154,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     SizedBox(
                       width: 80,
                       child: Text(
-                        'Thay đổi 24h',
+                        l10n.change24h,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
@@ -211,32 +215,27 @@ class _MarketScreenState extends State<MarketScreen> {
   }
 
   String _formatCategory(String category) {
-    // Map category từ tiếng Anh sang tiếng Việt
-    final categoryMap = {
-      'grains': 'Ngũ cốc',
-      'fruits': 'Trái cây',
-      'spices': 'Gia vị',
-      'rubber': 'Cao su',
-      'nuts': 'Hạt',
-      'coffee': 'Cà phê',
-      'vegetables': 'Rau củ',
-      'legumes': 'Đậu',
-      'oilseeds': 'Hạt có dầu',
-      'sugar': 'Đường',
-      'tea': 'Trà',
-      'tobacco': 'Thuốc lá',
-      'cotton': 'Bông',
-      'all': 'Tất cả',
-    };
-    
-    // Chuyển về lowercase để so sánh
     final lowerCategory = category.toLowerCase().replaceAll('_', ' ');
-    
-    // Trả về tiếng Việt nếu có trong map, nếu không thì format title case
-    return categoryMap[lowerCategory] ?? 
-           category.replaceAll('_', ' ').split(' ').map((word) {
-             return word[0].toUpperCase() + word.substring(1);
-           }).join(' ');
+    switch (lowerCategory) {
+      case 'grains': return l10n.catGrains;
+      case 'fruits': return l10n.catFruits;
+      case 'spices': return l10n.catSpices;
+      case 'rubber': return l10n.catRubber;
+      case 'nuts': return l10n.catNuts;
+      case 'coffee': return l10n.catCoffee;
+      case 'vegetables': return l10n.catVegetables;
+      case 'legumes': return l10n.catLegumes;
+      case 'oilseeds': return l10n.catOilseeds;
+      case 'sugar': return l10n.catSugar;
+      case 'tea': return l10n.catTea;
+      case 'tobacco': return l10n.catTobacco;
+      case 'cotton': return l10n.catCotton;
+      case 'all': return l10n.catAll;
+      default:
+        return category.replaceAll('_', ' ').split(' ').map((w) {
+          return w[0].toUpperCase() + w.substring(1);
+        }).join(' ');
+    }
   }
 }
 
@@ -247,6 +246,7 @@ class _CommodityRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final priceFormat =
         NumberFormat.currency(locale: 'vi_VN', symbol: '₫', decimalDigits: 0);
     final isPositive = (commodity.priceChangePercent24h ?? 0) >= 0;
@@ -273,7 +273,7 @@ class _CommodityRow extends StatelessWidget {
             // Name - flexible
             Expanded(
               child: Text(
-                commodity.name,
+                commodity.name.tr(l10n.localeName),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

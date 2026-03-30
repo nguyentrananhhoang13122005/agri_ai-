@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/ai_service.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
+import '../utils/mock_translation.dart';
 import 'satellite_monitoring_screen.dart';
 import 'weather_screen.dart';
 
@@ -20,6 +22,8 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen>
     with SingleTickerProviderStateMixin {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
@@ -117,9 +121,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Dashboard',
-            style: TextStyle(
+          Text(
+            l10n.dashboard,
+            style: const TextStyle(
               fontSize: 36,
               fontWeight: FontWeight.w900,
               color: Color(0xFF111813),
@@ -132,7 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               const Icon(Icons.access_time, size: 16, color: Color(0xFF608a6e)),
               const SizedBox(width: 6),
               Text(
-                'Cập nhật: ${DateFormat('dd/MM/yyyy HH:mm', 'vi').format(DateTime.now())}',
+                '${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
                 style: const TextStyle(fontSize: 14, color: Color(0xFF608a6e)),
               ),
             ],
@@ -147,21 +151,21 @@ class _DashboardScreenState extends State<DashboardScreen>
     final stats = [
       _StatCardData(
         icon: Icons.agriculture,
-        label: 'Tổng vùng trồng',
+        label: l10n.totalFieldsCount,
         value: '${viewModel.stats.totalFields}',
-        unit: 'vùng',
+        unit: l10n.unitField,
         color: const Color(0xFF0BDA50),
       ),
       _StatCardData(
         icon: Icons.terrain,
-        label: 'Tổng diện tích',
+        label: l10n.totalArea,
         value: viewModel.stats.totalArea.toStringAsFixed(2),
         unit: 'ha',
         color: const Color(0xFF3B82F6),
       ),
       _StatCardData(
         icon: Icons.eco,
-        label: 'NDVI trung bình',
+        label: l10n.averageNDVI,
         value: viewModel.stats.averageNDVI.toStringAsFixed(2),
         unit: '',
         color: const Color(0xFF10B981),
@@ -176,9 +180,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
       _StatCardData(
         icon: Icons.warning_amber_rounded,
-        label: 'Cảnh báo',
+        label: l10n.alerts,
         value: '${viewModel.stats.activeAlerts}',
-        unit: 'thông báo',
+        unit: l10n.notificationsUnit,
         color: const Color(0xFFFBBF24),
       ),
     ];
@@ -382,13 +386,13 @@ class _DashboardScreenState extends State<DashboardScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.wb_sunny, color: Colors.white, size: 20),
-                  SizedBox(width: 8),
+                  const Icon(Icons.wb_sunny, color: Colors.white, size: 20),
+                  const SizedBox(width: 8),
                   Text(
-                    'Thời tiết hiện tại',
-                    style: TextStyle(
+                    l10n.currentWeather,
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
@@ -429,17 +433,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                 children: [
                   _buildWeatherDetail(
                     Icons.water_drop,
-                    'Độ ẩm',
+                    l10n.humidityLabel,
                     '${viewModel.weather.humidity}%',
                   ),
                   _buildWeatherDetail(
                     Icons.umbrella,
-                    'Mưa',
+                    l10n.rainfall,
                     '${viewModel.weather.rainfall}mm',
                   ),
                   _buildWeatherDetail(
                     Icons.opacity,
-                    'Ẩm đất',
+                    l10n.soilMoisture,
                     '${viewModel.stats.soilMoisture.toStringAsFixed(2)}%',
                   ),
                 ],
@@ -506,9 +510,9 @@ class _DashboardScreenState extends State<DashboardScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Tình trạng vùng trồng',
-                  style: TextStyle(
+                Text(
+                  l10n.fieldStatusTitle,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF111813),
@@ -517,7 +521,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 TextButton.icon(
                   onPressed: () {},
                   icon: const Icon(Icons.arrow_forward, size: 16),
-                  label: const Text('Xem tất cả'),
+                  label: Text(l10n.seeAll),
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFF0BDA50),
                   ),
@@ -548,7 +552,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            field.name,
+                            field.name.tr(l10n.localeName),
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -576,7 +580,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        field.statusLabel,
+                        field.statusLabel.tr(l10n.localeName),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -612,9 +616,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Độ ẩm đất (7 ngày)',
-            style: TextStyle(
+          Text(
+            l10n.soilMoisture7Days,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Color(0xFF111813),
@@ -726,9 +730,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Hoạt động gần đây',
-            style: TextStyle(
+          Text(
+            l10n.recentActivities,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Color(0xFF111813),
@@ -764,7 +768,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          activity.title,
+                          activity.title.tr(l10n.localeName),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -773,7 +777,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          activity.description,
+                          activity.description.tr(l10n.localeName),
                           style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF608a6e),
@@ -817,9 +821,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     final diff = now.difference(timestamp);
 
     if (diff.inHours < 24) {
-      return '${diff.inHours} giờ trước';
+      return l10n.hoursAgo(diff.inHours);
     } else if (diff.inDays < 7) {
-      return '${diff.inDays} ngày trước';
+      return l10n.daysAgo(diff.inDays);
     } else {
       return DateFormat('dd/MM/yyyy').format(timestamp);
     }
@@ -856,6 +860,8 @@ class _AiInsightsCard extends StatefulWidget {
 }
 
 class _AiInsightsCardState extends State<_AiInsightsCard> {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+
   bool _loading = false;
   Map<String, dynamic>? _insights;
   String? _error;
@@ -888,7 +894,9 @@ class _AiInsightsCardState extends State<_AiInsightsCard> {
         'description': w.condition,
       };
 
-      final result = await AiService().generateInsights(weather: weatherCtx);
+      final result = await AiService().generateInsights(
+          Localizations.localeOf(context).languageCode,
+          weather: weatherCtx);
       setState(() => _insights = result);
     } catch (e) {
       setState(
@@ -930,18 +938,18 @@ class _AiInsightsCardState extends State<_AiInsightsCard> {
                       color: Color(0xFF00C853), size: 20),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Phân tích AI',
-                          style: TextStyle(
+                      Text(l10n.aiAnalysisTitle,
+                          style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF111813))),
-                      Text('AgriBot phân tích dữ liệu nông trại',
+                      Text(l10n.aiAnalysisSub,
                           style:
-                              TextStyle(fontSize: 12, color: Colors.grey)),
+                              const TextStyle(fontSize: 12, color: Colors.grey)),
                     ],
                   ),
                 ),
@@ -949,7 +957,7 @@ class _AiInsightsCardState extends State<_AiInsightsCard> {
                   ElevatedButton.icon(
                     onPressed: _loadInsights,
                     icon: const Icon(Icons.auto_awesome, size: 16),
-                    label: const Text('Phân tích'),
+                    label: Text(l10n.analyze),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF00C853),
                       foregroundColor: Colors.white,
@@ -973,15 +981,15 @@ class _AiInsightsCardState extends State<_AiInsightsCard> {
 
             if (_loading) ...[
               const SizedBox(height: 16),
-              const Center(
+              Center(
                 child: Column(
                   children: [
-                    CircularProgressIndicator(
+                    const CircularProgressIndicator(
                         color: Color(0xFF00C853), strokeWidth: 2),
-                    SizedBox(height: 8),
-                    Text('AgriBot đang phân tích...',
+                    const SizedBox(height: 8),
+                    Text(l10n.aiAnalyzing,
                         style:
-                            TextStyle(color: Colors.grey, fontSize: 13)),
+                            const TextStyle(color: Colors.grey, fontSize: 13)),
                   ],
                 ),
               ),
@@ -1022,7 +1030,7 @@ class _AiInsightsCardState extends State<_AiInsightsCard> {
                   border: Border.all(color: const Color(0xFFE0E0E0)),
                 ),
                 child: Text(
-                  '${_riskColor(_insights!['risk_level'] ?? '')} Mức rủi ro: ${_insights!['risk_reason'] ?? _insights!['risk_level'] ?? ''}',
+                  '${_riskColor(_insights!['risk_level'] ?? '')} ${l10n.riskLabel} ${_insights!['risk_reason'] ?? _insights!['risk_level'] ?? ''}',
                   style: const TextStyle(fontSize: 12.5),
                 ),
               ),
@@ -1030,8 +1038,8 @@ class _AiInsightsCardState extends State<_AiInsightsCard> {
 
               // Insights
               if ((_insights!['insights'] as List?)?.isNotEmpty ?? false) ...[
-                const Text('📊 Nhận xét',
-                    style: TextStyle(
+                Text(l10n.insightsTitle,
+                    style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                         color: Color(0xFF374151))),
@@ -1059,8 +1067,8 @@ class _AiInsightsCardState extends State<_AiInsightsCard> {
               // Recommendations
               if ((_insights!['recommendations'] as List?)?.isNotEmpty ??
                   false) ...[
-                const Text('💡 Khuyến nghị',
-                    style: TextStyle(
+                Text(l10n.recommendationsTitle,
+                    style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                         color: Color(0xFF374151))),

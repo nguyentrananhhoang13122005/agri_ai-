@@ -4,11 +4,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
+import '../l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../models/api_models.dart';
 import '../viewmodels/weather_viewmodel.dart';
+import '../utils/mock_translation.dart';
 
 class WeatherScreen extends StatefulWidget {
   const WeatherScreen({super.key});
@@ -25,7 +27,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<WeatherViewModel>().initWeather();
+      if (!mounted) return;
+      final locale = Localizations.localeOf(context).languageCode;
+      context.read<WeatherViewModel>().initWeather(locale);
     });
   }
 
@@ -35,7 +39,12 @@ class _WeatherScreenState extends State<WeatherScreen> {
       backgroundColor: const Color(0xFFF6F8F6),
       body: Consumer<WeatherViewModel>(
         builder: (context, viewModel, child) {
-          // Listen for error messages
+          final l10n = AppLocalizations.of(context)!;
+          final localeCode = Localizations.localeOf(context).languageCode;
+          
+          // Refresh AI analysis if language changed
+          Future.microtask(() => viewModel.updateLanguage(localeCode));
+          
           if (viewModel.errorMessage != null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -64,16 +73,16 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildHeader(viewModel),
+                              _buildHeader(viewModel, l10n, localeCode),
                               const SizedBox(height: 24),
                               if (viewModel.weatherData != null) ...[
-                                _buildCurrentWeatherCard(viewModel),
+                                _buildCurrentWeatherCard(viewModel, localeCode),
                                 const SizedBox(height: 24),
-                                _buildDetailsGrid(viewModel),
+                                _buildDetailsGrid(viewModel, l10n),
                                 const SizedBox(height: 24),
-                                _buildForecastSection(viewModel),
+                                _buildForecastSection(viewModel, l10n, localeCode),
                                 const SizedBox(height: 24),
-                                _buildAiAnalysisSection(viewModel),
+                                _buildAiAnalysisSection(viewModel, l10n),
                                 const SizedBox(height: 24),
                                 _buildMapSection(viewModel),
                                 const SizedBox(height: 24),
@@ -121,7 +130,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildHeader(WeatherViewModel viewModel) {
+  Widget _buildHeader(WeatherViewModel viewModel, AppLocalizations l10n, String localeCode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -141,10 +150,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
               ),
             ),
             const SizedBox(width: 16),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Dự Báo Thời Tiết',
-                style: TextStyle(
+                l10n.weatherForecast,
+                style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: Color(0xFF111813),
@@ -156,9 +165,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Thông tin thời tiết nông nghiệp chi tiết và chính xác',
-          style: TextStyle(
+        Text(
+          l10n.weatherDesc,
+          style: const TextStyle(
             fontSize: 16,
             color: Color(0xFF61896F),
           ),
@@ -177,11 +186,11 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 child: TextField(
                   controller: _searchController,
                   onSubmitted: (query) => viewModel.searchLocation(query),
-                  decoration: const InputDecoration(
-                    hintText: 'Tìm kiếm địa điểm...',
+                  decoration: InputDecoration(
+                    hintText: l10n.searchLocationHint,
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16),
-                    suffixIcon: Icon(Icons.search, color: Colors.grey),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    suffixIcon: const Icon(Icons.search, color: Colors.grey),
                   ),
                 ),
               ),
@@ -207,7 +216,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           (farm) => Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              farm.name,
+                              farm.name.tr(localeCode),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   fontSize: 13,
@@ -225,7 +234,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  farm.name,
+                                  farm.name.tr(localeCode),
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                       fontSize: 14,
@@ -233,7 +242,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                                 ),
                                 if (farm.cropType != null)
                                   Text(
-                                    farm.cropType!,
+                                    farm.cropType!.tr(localeCode),
                                     style: TextStyle(
                                         fontSize: 11,
                                         color: Colors.grey.shade600),
@@ -255,12 +264,12 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildCurrentWeatherCard(WeatherViewModel viewModel) {
+  Widget _buildCurrentWeatherCard(WeatherViewModel viewModel, String localeCode) {
     final current = viewModel.weatherData!['current'];
     final weatherCode = current['weather_code'];
-    final weatherInfo = viewModel.getWeatherInfo(weatherCode);
+    final weatherInfo = viewModel.getWeatherInfo(weatherCode, localeCode);
     final now = DateTime.now();
-    final dateStr = DateFormat('EEEE, dd/MM/yyyy - HH:mm', 'vi').format(now);
+    final dateStr = DateFormat('EEEE, dd/MM/yyyy - HH:mm', localeCode).format(now);
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -284,7 +293,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    viewModel.locationName,
+                    viewModel.locationName.tr(localeCode),
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -335,7 +344,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildDetailsGrid(WeatherViewModel viewModel) {
+  Widget _buildDetailsGrid(WeatherViewModel viewModel, AppLocalizations l10n) {
     final current = viewModel.weatherData!['current'];
     return GridView.count(
       crossAxisCount: 2,
@@ -345,13 +354,13 @@ class _WeatherScreenState extends State<WeatherScreen> {
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
       children: [
-        _buildDetailItem(Icons.thermostat, 'Cảm giác như',
+        _buildDetailItem(Icons.thermostat, l10n.feelsLike,
             '${current['apparent_temperature']}°C', Colors.green),
-        _buildDetailItem(Icons.water_drop, 'Độ ẩm',
+        _buildDetailItem(Icons.water_drop, l10n.humidityLabel,
             '${current['relative_humidity_2m']}%', Colors.blue),
         _buildDetailItem(
-            Icons.air, 'Gió', '${current['wind_speed_10m']} km/h', Colors.grey),
-        _buildDetailItem(Icons.umbrella, 'Khả năng mưa',
+            Icons.air, l10n.wind, '${current['wind_speed_10m']} km/h', Colors.grey),
+        _buildDetailItem(Icons.umbrella, l10n.chanceOfRain,
             '${current['precipitation'] ?? 0}%', Colors.purple),
       ],
     );
@@ -396,7 +405,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildForecastSection(WeatherViewModel viewModel) {
+  Widget _buildForecastSection(WeatherViewModel viewModel, AppLocalizations l10n, String localeCode) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -416,9 +425,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Dự báo chi tiết',
-                style: TextStyle(
+              Text(
+                l10n.detailedForecast,
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF111813),
@@ -431,8 +440,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 ),
                 child: Row(
                   children: [
-                    _buildTabButton(viewModel, 'hourly', 'Hàng giờ'),
-                    _buildTabButton(viewModel, 'daily', 'Hàng ngày'),
+                    _buildTabButton(viewModel, 'hourly', l10n.hourlyBtn),
+                    _buildTabButton(viewModel, 'daily', l10n.dailyBtn),
                   ],
                 ),
               ),
@@ -442,8 +451,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
           SizedBox(
             height: 140,
             child: viewModel.forecastTab == 'hourly'
-                ? _buildHourlyForecast(viewModel)
-                : _buildDailyForecast(viewModel),
+                ? _buildHourlyForecast(viewModel, localeCode)
+                : _buildDailyForecast(viewModel, l10n, localeCode),
           ),
         ],
       ),
@@ -481,7 +490,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildHourlyForecast(WeatherViewModel viewModel) {
+  Widget _buildHourlyForecast(WeatherViewModel viewModel, String localeCode) {
     final hourly = viewModel.weatherData!['hourly'];
     final times = hourly['time'] as List;
     final temps = hourly['temperature_2m'] as List;
@@ -513,7 +522,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
         final temp = temps[i];
         final code = codes[i];
         final prob = probs[i];
-        final weatherInfo = viewModel.getWeatherInfo(code);
+        final weatherInfo = viewModel.getWeatherInfo(code, localeCode);
 
         return Container(
           width: 80,
@@ -553,7 +562,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildDailyForecast(WeatherViewModel viewModel) {
+  Widget _buildDailyForecast(WeatherViewModel viewModel, AppLocalizations l10n, String localeCode) {
     final daily = viewModel.weatherData!['daily'];
     final times = daily['time'] as List;
     final maxTemps = daily['temperature_2m_max'] as List;
@@ -571,10 +580,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
         final minTemp = minTemps[index];
         final code = codes[index];
         final prob = probs[index];
-        final weatherInfo = viewModel.getWeatherInfo(code);
+        final weatherInfo = viewModel.getWeatherInfo(code, localeCode);
 
         final dayName =
-            index == 0 ? 'Hôm nay' : DateFormat('E', 'vi').format(time);
+            index == 0 ? l10n.today : DateFormat('E', localeCode).format(time);
 
         return Container(
           width: 100,
@@ -658,16 +667,16 @@ class _WeatherScreenState extends State<WeatherScreen> {
     );
   }
 
-  Widget _buildAiAnalysisSection(WeatherViewModel viewModel) {
+  Widget _buildAiAnalysisSection(WeatherViewModel viewModel, AppLocalizations l10n) {
     final riskColors = {
       'low': const Color(0xFF0BDA50),
       'medium': Colors.orange,
       'high': Colors.red,
     };
     final riskLabels = {
-      'low': 'Thấp',
-      'medium': 'Trung bình',
-      'high': 'Cao',
+      'low': l10n.lowRisk,
+      'medium': l10n.mediumRisk,
+      'high': l10n.highRiskWarning,
     };
 
     if (viewModel.isLoadingAnalysis) {
@@ -684,9 +693,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 20,
               height: 20,
               child: CircularProgressIndicator(
@@ -694,9 +703,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 color: Color(0xFF0BDA50),
               ),
             ),
-            SizedBox(width: 12),
-            Text('AI đang phân tích thời tiết...',
-                style: TextStyle(color: Colors.grey)),
+            const SizedBox(width: 12),
+            Text(l10n.aiAnalyzing,
+                style: const TextStyle(color: Colors.grey)),
           ],
         ),
       );
@@ -707,7 +716,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
 
     final riskLevel = analysis['risk_level'] as String? ?? 'unknown';
     final riskColor = riskColors[riskLevel] ?? Colors.grey;
-    final riskLabel = riskLabels[riskLevel] ?? 'Không xác định';
+    final riskLabel = riskLabels[riskLevel] ?? l10n.unknown;
     final summary = analysis['summary'] as String? ?? '';
     final insights = (analysis['insights'] as List?)?.cast<String>() ?? [];
     final recommendations =
@@ -754,10 +763,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       color: Color(0xFF0BDA50), size: 22),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Phân tích AI nông vụ',
-                    style: TextStyle(
+                    l10n.aiWeatherAnalysis,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -776,7 +785,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       Icon(Icons.circle, color: riskColor, size: 10),
                       const SizedBox(width: 4),
                       Text(
-                        'Rủi ro: $riskLabel',
+                        '$riskLabel',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -809,9 +818,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 ],
                 // Insights
                 if (insights.isNotEmpty) ...[
-                  const Text(
-                    'Nhận xét',
-                    style: TextStyle(
+                  Text(
+                    l10n.insightsTitle,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF111813),
@@ -842,9 +851,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 ],
                 // Recommendations
                 if (recommendations.isNotEmpty) ...[
-                  const Text(
-                    'Khuyến nghị hành động',
-                    style: TextStyle(
+                  Text(
+                    l10n.recommendationsTitle,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF111813),

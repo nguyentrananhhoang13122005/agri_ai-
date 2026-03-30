@@ -12,17 +12,18 @@ from app.application.dto.ai_dto import (
     FarmInsightRequestDTO,
     FarmInsightResponseDTO,
 )
-from app.infrastructure.external_services.gemini_service import GeminiService
+from app.infrastructure.external_services.openai_service import OpenAIService
 
 
 class AIChatUseCase(BaseUseCase[ChatRequestDTO, ChatResponseDTO]):
     """Use case: send a message to the AI agricultural assistant."""
 
     async def execute(self, input_dto: ChatRequestDTO) -> ChatResponseDTO:
-        service = GeminiService()
+        service = OpenAIService()
         response_text = await service.chat(
             message=input_dto.message,
             context=input_dto.context,
+            language=input_dto.language,
         )
         return ChatResponseDTO(response=response_text, timestamp=datetime.utcnow())
 
@@ -31,7 +32,7 @@ class FarmInsightUseCase(BaseUseCase[FarmInsightRequestDTO, FarmInsightResponseD
     """Use case: generate AI insights from farm data."""
 
     async def execute(self, input_dto: FarmInsightRequestDTO) -> FarmInsightResponseDTO:
-        service = GeminiService()
+        service = OpenAIService()
         farm_data = {
             "weather": input_dto.weather,
             "soil": input_dto.soil,
@@ -40,7 +41,7 @@ class FarmInsightUseCase(BaseUseCase[FarmInsightRequestDTO, FarmInsightResponseD
             "crop": input_dto.crop,
             "ndvi": input_dto.ndvi,
         }
-        result = await service.generate_insights(farm_data)
+        result = await service.generate_insights(farm_data, language=input_dto.language)
         return FarmInsightResponseDTO(
             insights=result.get("insights", []),
             recommendations=result.get("recommendations", []),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../services/auth_service.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
+import '../l10n/app_localizations.dart';
 
 class DashboardView extends StatefulWidget {
   const DashboardView({super.key});
@@ -30,13 +31,14 @@ class _DashboardViewState extends State<DashboardView> {
       body: SafeArea(
         child: Consumer<DashboardViewModel>(
           builder: (context, viewModel, child) {
+            final l10n = AppLocalizations.of(context)!;
             return Column(
               children: [
                 // Top Bar
-                _buildTopBar(),
+                _buildTopBar(l10n),
 
                 // Page Title
-                _buildPageTitle(),
+                _buildPageTitle(l10n),
 
                 // Farm Select
                 _buildFarmSelect(viewModel),
@@ -48,15 +50,15 @@ class _DashboardViewState extends State<DashboardView> {
                     child: ListView(
                       padding: const EdgeInsets.all(20),
                       children: [
-                        _buildWeatherSection(viewModel),
+                        _buildWeatherSection(viewModel, l10n),
                         const SizedBox(height: 20),
-                        _buildAlertsSection(),
+                        _buildAlertsSection(l10n),
                         const SizedBox(height: 20),
-                        _buildTasksSection(),
+                        _buildTasksSection(l10n),
                         const SizedBox(height: 20),
-                        _buildHealthSection(),
+                        _buildHealthSection(l10n),
                         const SizedBox(height: 20),
-                        _buildPricesSection(),
+                        _buildPricesSection(l10n),
                         const SizedBox(height: 80),
                       ],
                     ),
@@ -67,18 +69,18 @@ class _DashboardViewState extends State<DashboardView> {
           },
         ),
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: _buildBottomNav(AppLocalizations.of(context)!),
     );
   }
 
   // Top Bar
-  Widget _buildTopBar() {
+  Widget _buildTopBar(AppLocalizations l10n) {
     return Builder(
       builder: (context) {
         final authService = AuthService();
         final currentUser = authService.currentUser;
         final displayName =
-            currentUser?.displayName ?? currentUser?.email ?? 'Người dùng';
+            currentUser?.displayName ?? currentUser?.email ?? l10n.defaultUser;
 
         return Container(
           padding: const EdgeInsets.all(16),
@@ -94,9 +96,9 @@ class _DashboardViewState extends State<DashboardView> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Xin chào,',
-                    style: TextStyle(
+                  Text(
+                    l10n.hello,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: Color(0xFF666666),
                     ),
@@ -141,22 +143,22 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   // Page Title
-  Widget _buildPageTitle() {
-    return const Column(
+  Widget _buildPageTitle(AppLocalizations l10n) {
+    return Column(
       // crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Bảng điều khiển',
-          style: TextStyle(
+          l10n.dashboard,
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w900,
             color: Color(0xFF1A1A1A),
           ),
         ),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Text(
-          'Trang trại của bạn',
-          style: TextStyle(
+          l10n.yourFarm,
+          style: const TextStyle(
             fontSize: 13,
             color: Color(0xFF666666),
           ),
@@ -206,14 +208,14 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   // Weather Section
-  Widget _buildWeatherSection(DashboardViewModel viewModel) {
+  Widget _buildWeatherSection(DashboardViewModel viewModel, AppLocalizations l10n) {
     final weather = viewModel.weather;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Thời tiết',
-          style: TextStyle(
+        Text(
+          l10n.weather,
+          style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1A1A1A),
@@ -316,13 +318,13 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   // Alerts Section
-  Widget _buildAlertsSection() {
+  Widget _buildAlertsSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Cảnh báo sâu bệnh',
-          style: TextStyle(
+        Text(
+          l10n.pestAlerts,
+          style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1A1A1A),
@@ -434,13 +436,13 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   // Tasks Section
-  Widget _buildTasksSection() {
+  Widget _buildTasksSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Kế hoạch mùa vụ',
-          style: TextStyle(
+        Text(
+          l10n.cropPlan,
+          style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1A1A1A),
@@ -463,9 +465,9 @@ class _DashboardViewState extends State<DashboardView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Công việc cần làm hôm nay:',
-                style: TextStyle(
+              Text(
+                l10n.tasksToday,
+                style: const TextStyle(
                   fontSize: 13,
                   color: Color(0xFF6B7280),
                 ),
@@ -598,13 +600,13 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   // Health Section
-  Widget _buildHealthSection() {
+  Widget _buildHealthSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Sức khỏe cây trồng',
-          style: TextStyle(
+        Text(
+          l10n.cropHealth,
+          style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1A1A1A),
@@ -647,16 +649,16 @@ class _DashboardViewState extends State<DashboardView> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildHealthStat('Trung bình', '0.82', Colors.green),
+                    child: _buildHealthStat(l10n.average, '0.82', Colors.green),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildHealthStat(
-                        'Cao nhất', '0.91', const Color(0xFF1A1A1A)),
+                        l10n.highest, '0.91', const Color(0xFF1A1A1A)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _buildHealthStat('Thấp nhất', '0.65', Colors.orange),
+                    child: _buildHealthStat(l10n.lowest, '0.65', Colors.orange),
                   ),
                 ],
               ),
@@ -698,13 +700,13 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   // Prices Section
-  Widget _buildPricesSection() {
+  Widget _buildPricesSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Giá nông sản',
-          style: TextStyle(
+        Text(
+          l10n.agriPrices,
+          style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1A1A1A),
@@ -846,7 +848,7 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   // Bottom Nav
-  Widget _buildBottomNav() {
+  Widget _buildBottomNav(AppLocalizations l10n) {
     return Builder(
       builder: (context) {
         return Container(
@@ -860,11 +862,11 @@ class _DashboardViewState extends State<DashboardView> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(context, '🏠', 'Trang chủ', true, null),
-              _buildNavItem(context, '📊', 'Thống kê', false, null),
-              _buildNavItem(context, '📅', 'Lịch', false, null),
-              _buildNavItem(context, '💰', 'Giá', false, '/commodity-prices'),
-              _buildNavItem(context, '⚙️', 'Cài đặt', false, '/settings'),
+              _buildNavItem(context, '🏠', l10n.home, true, null),
+              _buildNavItem(context, '📊', l10n.navStats, false, null),
+              _buildNavItem(context, '📅', l10n.navCalendar, false, null),
+              _buildNavItem(context, '💰', l10n.navPrices, false, '/commodity-prices'),
+              _buildNavItem(context, '⚙️', l10n.settings, false, '/settings'),
             ],
           ),
         );

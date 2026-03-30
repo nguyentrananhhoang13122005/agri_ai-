@@ -23,6 +23,9 @@ import 'package:provider/provider.dart';
 
 import 'screens/main_layout.dart';
 import 'services/navigation_service.dart';
+import 'config/language_provider.dart';
+import 'l10n/app_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,28 +50,36 @@ class AgriTechApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => WeatherViewModel()),
         ChangeNotifierProvider(create: (_) => PestForecastViewModel()),
         ChangeNotifierProvider(create: (_) => AiChatViewModel()),
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
       ],
-      child: MaterialApp(
-        title: 'AgriSmart - Nông Nghiệp Thông Minh',
-        navigatorKey: navigatorKey,
-        debugShowCheckedModeBanner: false,
-        scrollBehavior: const MaterialScrollBehavior().copyWith(
-          dragDevices: {
-            PointerDeviceKind.mouse,
-            PointerDeviceKind.touch,
-            PointerDeviceKind.stylus,
-            PointerDeviceKind.unknown,
-          },
-        ),
-        theme: _buildLightTheme(),
-        darkTheme: _buildDarkTheme(),
-        themeMode: ThemeMode.light,
-        home: const SplashView(),
-        routes: {
-          '/login': (context) => const LoginView(),
-          '/dashboard': (context) => const DashboardView(),
-          '/admin': (context) => const AdminPanelScreen(),
-          '/home': (context) => const MainLayout(),
+      child: Consumer<LanguageProvider>(
+        builder: (context, languageProvider, child) {
+          return MaterialApp(
+            title: 'AgriSmart - Nông Nghiệp Thông Minh',
+            navigatorKey: navigatorKey,
+            debugShowCheckedModeBanner: false,
+            locale: languageProvider.locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            scrollBehavior: const MaterialScrollBehavior().copyWith(
+              dragDevices: {
+                PointerDeviceKind.mouse,
+                PointerDeviceKind.touch,
+                PointerDeviceKind.stylus,
+                PointerDeviceKind.unknown,
+              },
+            ),
+            theme: _buildLightTheme(),
+            darkTheme: _buildDarkTheme(),
+            themeMode: ThemeMode.light,
+            home: const SplashView(),
+            routes: {
+              '/login': (context) => const LoginView(),
+              '/dashboard': (context) => const DashboardView(),
+              '/admin': (context) => const AdminPanelScreen(),
+              '/home': (context) => const MainLayout(),
+            },
+          );
         },
       ),
     );

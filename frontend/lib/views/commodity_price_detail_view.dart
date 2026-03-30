@@ -8,17 +8,22 @@ import 'package:provider/provider.dart';
 
 import '../models/api_models.dart';
 import '../viewmodels/commodity_price_viewmodel.dart';
+import '../l10n/app_localizations.dart';
+import '../utils/mock_translation.dart';
 
 class CommodityPriceDetailView extends StatelessWidget {
   const CommodityPriceDetailView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final localeCode = Localizations.localeOf(context).languageCode;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Chi Tiết Giá',
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(l10n.priceDetailTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
         backgroundColor: const Color(0xFF00C853),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -39,7 +44,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                   const Icon(Icons.error_outline, size: 64, color: Colors.red),
                   const SizedBox(height: 16),
                   Text(
-                    'Lỗi: ${viewModel.error ?? "Không tìm thấy dữ liệu"}',
+                    '${l10n.errorPrefix}${viewModel.error ?? l10n.dataNotFound}',
                     style: const TextStyle(color: Colors.red),
                   ),
                   const SizedBox(height: 16),
@@ -49,7 +54,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                       backgroundColor: const Color(0xFF00C853),
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Quay lại'),
+                    child: Text(l10n.goBack),
                   ),
                 ],
               ),
@@ -59,7 +64,9 @@ class CommodityPriceDetailView extends StatelessWidget {
           final detail = viewModel.selectedCommodity!;
           final commodity = detail.commodity;
           final priceFormat = NumberFormat.currency(
-              locale: 'vi_VN', symbol: '₫', decimalDigits: 0);
+              locale: localeCode == 'en' ? 'en_US' : 'vi_VN',
+              symbol: '₫',
+              decimalDigits: 0);
           final isPositive = (commodity.priceChangePercent24h ?? 0) >= 0;
           final changeColor =
               isPositive ? const Color(0xFF00C853) : const Color(0xFFE53935);
@@ -84,12 +91,15 @@ class CommodityPriceDetailView extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text(
-                            commodity.name,
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                          Expanded(
+                            child: Text(
+                              commodity.name.tr(localeCode),
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -115,13 +125,16 @@ class CommodityPriceDetailView extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
-                            priceFormat.format(commodity.currentPrice ?? 0),
-                            style: const TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                              height: 1,
+                          Expanded(
+                            child: Text(
+                              priceFormat.format(commodity.currentPrice ?? 0),
+                              style: const TextStyle(
+                                fontSize: 36, // Reduced slightly to fit better
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                                height: 1,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -176,7 +189,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _StatsCard(
-                          title: 'Giá cao nhất',
+                          title: l10n.highestPrice,
                           value: priceFormat.format(commodity.maxPrice ?? 0),
                           color: const Color(0xFF00C853),
                         ),
@@ -184,7 +197,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _StatsCard(
-                          title: 'Giá thấp nhất',
+                          title: l10n.lowestPrice,
                           value: priceFormat.format(commodity.minPrice ?? 0),
                           color: const Color(0xFFE53935),
                         ),
@@ -203,7 +216,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: Colors.grey[200]!),
                   ),
-                  child: _buildPriceChart(detail.chartData, isPositive),
+                  child: _buildPriceChart(detail.chartData, isPositive, l10n, localeCode),
                 ),
 
                 const SizedBox(height: 24),
@@ -214,9 +227,9 @@ class CommodityPriceDetailView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Lịch sử giá gần đây',
-                        style: TextStyle(
+                      Text(
+                        l10n.recentPriceHistory,
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: Colors.black87,
@@ -246,7 +259,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Ngày',
+                                    l10n.dateLabel,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -254,7 +267,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    'Giá',
+                                    l10n.priceLabel,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -319,12 +332,12 @@ class CommodityPriceDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildPriceChart(List<ChartDataPoint> chartData, bool isPositive) {
+  Widget _buildPriceChart(List<ChartDataPoint> chartData, bool isPositive, AppLocalizations l10n, String localeCode) {
     if (chartData.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'Không có dữ liệu biểu đồ',
-          style: TextStyle(color: Colors.grey),
+          l10n.noChartData,
+          style: const TextStyle(color: Colors.grey),
         ),
       );
     }
@@ -365,7 +378,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 8),
                   child: Text(
                     NumberFormat.compactCurrency(
-                      locale: 'vi_VN',
+                      locale: localeCode == 'en' ? 'en_US' : 'vi_VN',
                       symbol: '',
                       decimalDigits: 1,
                     ).format(value),
@@ -480,7 +493,7 @@ class CommodityPriceDetailView extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: NumberFormat.currency(
-                                locale: 'vi_VN', symbol: '₫', decimalDigits: 0)
+                                locale: localeCode == 'en' ? 'en_US' : 'vi_VN', symbol: '₫', decimalDigits: 0)
                             .format(touchedSpot.y),
                         style: const TextStyle(
                           color: Colors.white,
